@@ -1,0 +1,42 @@
+/* Design tokens: colors and fonts for the light and dark themes. */
+
+/* =========================================================
+   1. DESIGN TOKENS (light theme, then dark theme)
+   ========================================================= */
+:root{
+  --green:#3DA81E; --green-d:#2B8013; --green-bright:#58CC2A; --green-l:#E3F6D8;
+  --blue:#1693D1; --blue-d:#0E72A6; --blue-l:#DDF2FC; --hint:#0E72A6;
+  --orange:#FF9F1A; --orange-text:#A35400; --orange-l:#FFF0D9;
+  --red:#FF4B4B; --red-d:#D93636;
+  --gold:#FFC800; --gold-d:#E0A100; --gold-text:#8A6200;
+  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F7F8;
+  --border:#E5E5E5; --border-d:#CFCFCF;
+  --text:#3C3C4A; --muted:#777788;
+  --pill:#E8ECF1; --pill-d:#CBD3DD;
+  --elephant:#A9BEE3; --elephant-d:#8AA3D3; --ear:#F7B4C9;
+  --shadow:rgba(20,30,40,.10);
+  --font:"Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#131B21; --surface:#1B252D; --surface-2:#222E37;
+    --border:#2F3D48; --border-d:#25313A;
+    --text:#ECF1F4; --muted:#97A6B2;
+    --pill:#34434F; --pill-d:#26333D;
+    --green-l:#1F3A16; --blue-l:#123447; --hint:#7FD0FF;
+    --orange-l:#3A2A12; --orange-text:#FFB65C; --gold-text:#FFD54D;
+    --shadow:rgba(0,0,0,.35);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#131B21; --surface:#1B252D; --surface-2:#222E37;
+  --border:#2F3D48; --border-d:#25313A;
+  --text:#ECF1F4; --muted:#97A6B2;
+  --pill:#34434F; --pill-d:#26333D;
+  --green-l:#1F3A16; --blue-l:#123447; --hint:#7FD0FF;
+  --orange-l:#3A2A12; --orange-text:#FFB65C; --gold-text:#FFD54D;
+  --shadow:rgba(0,0,0,.35);
+  color-scheme:dark;
+}

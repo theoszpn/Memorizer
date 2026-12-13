@@ -1,0 +1,156 @@
+/* Screen-specific styles: library, editor, practice, mastery, recital. Ends with reduced motion. */
+
+/* =========================================================
+   4. HOME / LIBRARY
+   ========================================================= */
+.home-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;color:var(--green);letter-spacing:-.01em}
+.stats{display:flex;gap:8px;align-items:center}
+.stat{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:14px;border:2px solid var(--border);font-weight:900}
+.stat.streak{color:#F07800}
+.stat.streak.off{color:var(--muted);filter:grayscale(1)}
+.stat.xp{color:var(--gold-text)}
+.hero{display:flex;align-items:center;gap:14px;margin:22px 0 20px}
+.hero .mascot{animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bubble{
+  position:relative;background:var(--surface);border:2px solid var(--border);border-bottom-width:4px;
+  border-radius:18px;padding:12px 16px;font-weight:800;font-size:17px;
+}
+.bubble::before{
+  content:"";position:absolute;left:-10px;top:50%;width:16px;height:16px;background:var(--surface);
+  border-left:2px solid var(--border);border-bottom:2px solid var(--border);transform:translateY(-50%) rotate(45deg);
+}
+.section-title{font-size:20px;margin:28px 0 12px}
+.tlist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.tcard{display:flex;align-items:center;gap:14px;cursor:pointer;transition:transform .15s, border-color .15s}
+.tcard:hover{transform:translateY(-2px);border-color:var(--blue)}
+.tcard:active{transform:translateY(1px)}
+.tcard .meta{flex:1;min-width:0}
+.tcard .ttl{font-weight:900;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcard .sub{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tcard .tacts{display:flex;gap:6px}
+@media (max-width:480px){.tcard{flex-wrap:wrap}.tcard .meta{flex:1 1 170px}.tcard .tacts{margin-left:auto}}
+.ring{flex:0 0 auto;color:var(--text)}
+.empty{text-align:center;padding:28px 16px}
+.empty p{margin:10px 0 16px}
+.backup{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:28px}
+
+/* =========================================================
+   5. EDITOR
+   ========================================================= */
+.topbar{
+  position:sticky;top:0;z-index:5;background:var(--bg);
+  display:flex;align-items:center;gap:12px;padding:10px 0 12px;
+}
+.topbar h1{font-size:22px}
+.editor .card{margin-bottom:16px}
+.editor .counter{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:var(--muted);font-weight:700;margin-top:8px}
+.group{margin:14px 0}
+.group + .group{border-top:2px solid var(--border);padding-top:14px}
+
+/* =========================================================
+   6. PRACTICE
+   ========================================================= */
+.pbar{flex:1;height:18px;background:var(--border);border-radius:99px;overflow:hidden;position:relative}
+.pbar > i{
+  display:block;height:100%;width:0;background:var(--green-bright);border-radius:99px;position:relative;overflow:hidden;
+  transition:width .6s cubic-bezier(.3,1.3,.5,1);
+}
+.pbar > i::after{content:"";position:absolute;left:10px;right:10px;top:4px;height:5px;border-radius:9px;background:rgba(255,255,255,.35)}
+.pbar > i.shine::before{
+  content:"";position:absolute;top:0;bottom:0;width:40%;left:-40%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:shine .9s ease-out;
+}
+@keyframes shine{to{left:110%}}
+.hearts{display:flex;align-items:center;gap:4px;color:var(--red);font-weight:900;font-size:18px}
+.hearts.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.ptitle{font-size:15px;color:var(--muted);font-weight:800;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.levelrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.lvl-badge{
+  background:var(--gold);color:#4A3600;font-weight:900;padding:5px 14px;border-radius:999px;
+  box-shadow:0 3px 0 var(--gold-d);letter-spacing:.02em;
+}
+.lvl-badge.bump{animation:bump .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25) rotate(-3deg)}100%{transform:scale(1)}}
+.lvl-sub{color:var(--muted);font-weight:800;margin-right:4px}
+
+/* Section path (chunk mode) */
+.path{display:flex;align-items:center;overflow-x:auto;padding:8px 4px 14px;scrollbar-width:thin}
+.node{
+  appearance:none;border:0;cursor:pointer;flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;font-weight:900;font-size:16px;
+  background:var(--border);color:var(--muted);box-shadow:0 4px 0 var(--border-d);
+  transition:transform .1s;
+}
+.node:active:not(.locked){transform:translateY(3px);box-shadow:0 1px 0 var(--border-d)}
+.node.chain{width:62px;border-radius:16px;font-size:14px}
+.node.done{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.node.chain.done{background:var(--gold);color:#4A3600;box-shadow:0 4px 0 var(--gold-d)}
+.node.cur{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d);animation:nodePulse 1.8s ease-in-out infinite}
+.node.locked{cursor:not-allowed;opacity:.75}
+@keyframes nodePulse{0%,100%{outline:0 solid var(--blue-l)}50%{outline:6px solid var(--blue-l)}}
+.link{flex:0 0 16px;height:6px;background:var(--border);border-radius:3px;margin:0 2px}
+.link.done{background:var(--green-bright)}
+
+/* The text to memorize */
+.textcard{
+  font-size:clamp(19px,2.6vw,23px);line-height:1.9;font-weight:600;
+  white-space:pre-wrap;overflow-wrap:break-word;padding:22px 24px;
+}
+.tok{white-space:nowrap}
+.w{
+  display:inline-block;position:relative;border-radius:8px;padding:0 .12em;margin:0 -.12em;line-height:1.35;
+  transition:background-color .25s, color .25s, box-shadow .25s, transform .15s;
+}
+.w.h{
+  color:transparent;background:var(--pill);box-shadow:inset 0 -3px 0 var(--pill-d);cursor:pointer;user-select:none;
+}
+.w.h:hover{transform:translateY(-2px);box-shadow:inset 0 -3px 0 var(--pill-d),0 4px 8px var(--shadow)}
+.w.h.hint .f{color:var(--hint);font-weight:900}
+.w.p{color:var(--orange-text);background:var(--orange-l);box-shadow:inset 0 -3px 0 rgba(255,159,26,.5);font-weight:800}
+.w.rv{color:var(--text);box-shadow:inset 0 -3px 0 var(--green-bright)}
+.w.cur{outline:3px solid var(--blue);outline-offset:2px;animation:cursorPulse 1.2s ease-in-out infinite}
+@keyframes cursorPulse{50%{outline-color:var(--blue-l)}}
+.w.fresh{animation:squash .9s cubic-bezier(.3,1.5,.5,1)}
+@keyframes squash{
+  0%{transform:scale(1.25,.6);background:var(--blue-l)}
+  35%{transform:scale(.94,1.08);background:var(--blue-l)}
+  60%{transform:none}
+  100%{background:var(--pill)}
+}
+.w.popping{animation:pop .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:none}}
+.kbd-hint{color:var(--muted);font-size:14px;text-align:center;margin:14px 0}
+@media (hover:none){.kbd-hint .keys{display:none}}
+
+/* Bottom action bar */
+.actionbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:2px solid var(--border);
+  padding:14px 16px calc(14px + env(safe-area-inset-bottom));
+}
+.actionbar .inner{max-width:780px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.actionbar .grow{flex:1}
+@media (max-width:520px){.hide-sm{display:none}}
+
+/* =========================================================
+   8. MASTERY + RECITAL
+   ========================================================= */
+.mastery{text-align:center;padding-top:36px}
+.mastery h1{font-size:34px;color:var(--green);margin-top:12px}
+.mastery .lead{font-size:18px;color:var(--muted);margin:8px 0 26px}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:480px;margin:0 auto 28px}
+.sbox{border:2px solid var(--c);border-radius:18px;overflow:hidden;background:var(--surface)}
+.sbox .h{background:var(--c);color:#fff;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px}
+.sbox .v{font-weight:900;font-size:24px;padding:12px 6px}
+.sbox.gold .h{color:#4A3600}
+.mastery .acts{display:grid;gap:12px;max-width:420px;margin:0 auto}
+.timer{font-variant-numeric:tabular-nums}
+
+/* =========================================================
+   9. REDUCED MOTION
+   ========================================================= */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memorizer tests</title>
+<style>
+  body{font:16px/1.5 system-ui,sans-serif;max-width:760px;margin:24px auto;padding:0 16px;color:#2A2238}
+  .pass{color:#17786F} .fail{color:#B8323F}
+  li{margin:4px 0}
+  pre{white-space:pre-wrap;background:#F3ECDF;color:#2A2238;padding:8px 10px;border-radius:6px;margin:4px 0}
+</style>
+</head>
+<body>
+<h1>Memorizer tests</h1>
+<p>Unit tests for the logic modules (the ones without DOM). Open this page from the local server: <code>http://localhost:5173/tests/</code>.</p>
+<p id="summary">Running…</p>
+<ol id="results"></ol>
+<script type="module">
+  import { report } from './harness.js';
+  import './text.test.js';
+  import './levels.test.js';
+  import './store.test.js';
+  report();
+</script>
+</body>
+</html>
