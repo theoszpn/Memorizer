@@ -321,7 +321,7 @@ function openGear() {
       </div>
       <div class="group"><span class="lbl">Theme</span>${segHTML('theme', [['auto', '🌓 Auto'], ['light', '☀️ Light'], ['dark', '🌙 Dark']], data.prefs.theme)}</div>
       <div class="acts">
-        ${p.masteredCount ? '<button class="btn blue" data-recital>🎤 Final recital</button>' : ''}
+        <button class="btn blue" data-recital>🎤 Final recital</button>
         <button class="btn ghost" data-restart>↺ Restart ${p.units.length > 1 ? 'this part' : ''} from level 0</button>
         <button class="btn ghost" data-keys>⌨️ Keyboard shortcuts</button>
         <button class="btn" data-done data-autofocus>Done</button>
@@ -337,8 +337,7 @@ function openGear() {
       $('#g-sound', el).onchange = e => { data.prefs.sound = e.target.checked; save(); sound('pop'); };
       $('[data-done]', el).onclick = () => { m.close(); updatePracticeUI(); };
       $('[data-keys]', el).onclick = () => { m.close(); showShortcuts(); };
-      const rec = $('[data-recital]', el);
-      if (rec) rec.onclick = () => { m.close(); renderRecital(); };
+      $('[data-recital]', el).onclick = () => { m.close(); renderRecital(); };
       $('[data-restart]', el).onclick = async () => {
         m.close();
         if (await confirmModal({ title: 'Restart from level 0?', text: 'All words of this part become visible again.', ok: 'Restart', okClass: 'blue', mood: 'happy' })) {

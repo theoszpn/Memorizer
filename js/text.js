@@ -1,6 +1,6 @@
 /* Text processing: splitting a text into words and into sections. (no DOM) */
 
-import { MIN_SECTION_WORDS } from './config.js';
+import { MIN_SECTION_WORDS, STOP_WORDS_EN, STOP_WORDS_FR } from './config.js';
 
 // Split text into words. Each word keeps:
 //   before: whitespace / stray punctuation since the previous word (keeps line breaks)
@@ -42,3 +42,19 @@ export function computeSections(words) {
   }
   return merged;
 }
+
+// Guess the language of a script (SPEC 6.10): count words that only English uses
+// ("the", "and"…) against words that only French uses ("le", "et", "l'"…). A tie means English.
+export function detectLang(words) {
+  let en = 0, fr = 0;
+  for (const w of words) {
+    const c = w.core.toLowerCase().replace(/’/g, "'");
+    if (/^(l|d|j|n|s|c|m|t|qu)'/.test(c)) { fr++; continue; }   // French elisions: l'été, qu'il…
+    const inEn = STOP_WORDS_EN.has(c), inFr = STOP_WORDS_FR.has(c);
+    if (inEn && !inFr) en++;
+    else if (inFr && !inEn) fr++;
+  }
+  return fr > en ? 'fr-FR' : 'en-US';
+}
+// The language to use for a script: its setting, or the guess when set to auto
+export const scriptLang = (t, words) => (t.lang && t.lang !== 'auto' ? t.lang : detectLang(words));

@@ -2,6 +2,8 @@
 
 Learn a script by heart, one level at a time. A static web app: HTML, CSS and plain JavaScript, with no build step and no server code.
 
+**Voice practice (first version):** in the **Final recital** (gear ⚙️ → 🎤 Final recital), turn on the 🎙️ mic and recite. The words you say uncover themselves. If you're stuck for 3 seconds you get the first letter, then the whole word. At the end you see how many words you recalled and which ones were tricky. Voice works in Chrome and Edge (and Safari, best effort), not in Firefox. Each script has a language setting (Auto, English, Français) in its editor.
+
 - [SPEC.md](SPEC.md): the full specification (v3) and its milestones.
 - [SPEC-v2.md](SPEC-v2.md): the previous version, kept for history.
 
@@ -21,7 +23,15 @@ On `localhost` the app always loads your latest edits; the offline cache is only
 
 ## Tests
 
-With the server running, open <http://localhost:5173/tests/>. It runs the unit tests for the logic modules and lists what passes and fails.
+With the server running, open <http://localhost:5173/tests/>. It runs the unit tests for the logic modules (including the word matching and the follower) and lists what passes and fails.
+
+**Trying voice without a microphone:** open <http://localhost:5173/tests/voice-sim.html>. It's the real app with a pretend speech recognizer. Open a Final recital, turn on the mic, then type in the browser console (F12), for example:
+
+```js
+fakeSpeech.say('good morning everyone today I want to talk')
+```
+
+`tests/fake-speech.js` lists the other commands (silence, errors). Add `?nospeech` to the address to see the app as in a browser without voice (like Firefox).
 
 ## Publish on GitHub Pages
 
@@ -57,7 +67,9 @@ css/                    tokens.css (colors, fonts), components.css, screens.css
 js/                     main.js (startup), pwa.js, and the logic modules:
                         config, helpers, store (saved data), session, text, levels, game
 js/ui/                  one module per screen, plus shared UI (common, controls, effects, mascot)
+js/voice/               voice practice: engine (speech recognition), match (word matching),
+                        follower (where the reader is, and the final check), coach (connects them to a screen)
 icons/                  app-install icons, made with tools/icon.html
-tests/                  unit tests, run in the browser
+tests/                  unit tests, run in the browser, and the voice simulator
 tools/                  development helpers (not part of the app)
 ```

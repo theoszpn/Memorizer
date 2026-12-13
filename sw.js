@@ -8,7 +8,7 @@
    background and the app shows "New version available · Reload".
    When you add a file to the app: add it to FILES too. */
 
-const VERSION = 'memorizer-v3.0.0-m1';
+const VERSION = 'memorizer-v3.0.0-m2';
 
 const FILES = [
   './',
@@ -35,6 +35,10 @@ const FILES = [
   'js/ui/rehearsal.js',
   'js/ui/curtain.js',
   'js/ui/performance.js',
+  'js/voice/engine.js',
+  'js/voice/match.js',
+  'js/voice/follower.js',
+  'js/voice/coach.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/maskable-512.png',

@@ -9,11 +9,11 @@ export const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<':
 
 export const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-export function toast(msg) {
+export function toast(msg, ms = 2200) {
   const el = document.createElement('div');
   el.className = 'toast'; el.textContent = msg;
   $('#toast-root').appendChild(el);
-  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2200);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, ms);
 }
 export function floatXP(n) {
   if (n <= 0) return;
@@ -80,6 +80,7 @@ export function showShortcuts() {
         <span><kbd>←</kbd></span><span>Previous level</span>
         <span><kbd>H</kbd></span><span>First-letter hint on the next hidden word</span>
         <span><kbd>Space</kbd></span><span>Next word (final recital)</span>
+        <span><kbd>M</kbd></span><span>Microphone on/off (final recital)</span>
         <span><kbd>Esc</kbd></span><span>Close a window</span>
         <span><kbd>Tab</kbd></span><span>Move between hidden words, then <kbd>Enter</kbd> to peek</span>
       </div>

@@ -5,7 +5,7 @@ import { ui, curText } from './session.js';
 import { applyTheme, modalStack, showShortcuts } from './ui/common.js';
 import { renderHome } from './ui/library.js';
 import { openPractice, hintNext, onPrev, onNext } from './ui/rehearsal.js';
-import { recitalNext } from './ui/performance.js';
+import { recitalNext, toggleMic } from './ui/performance.js';
 import { registerServiceWorker } from './pwa.js';
 
 const isTyping = el => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable);
@@ -24,6 +24,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === '?') showShortcuts();
   } else if (ui.screen === 'recital') {
     if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); recitalNext(); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMic(); }
   }
 });
 

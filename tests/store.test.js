@@ -22,7 +22,8 @@ test('validData accepts a backup and rejects anything else', () => {
 test('migrate: a v2 backup becomes v3 and keeps everything', () => {
   const m = migrate(v2);
   eq(m.version, 3);
-  eq(m.texts, v2.texts);
+  eq(m.texts.map(({ lang, ...rest }) => rest), v2.texts);
+  eq(m.texts[0].lang, 'auto', 'each text gets a language setting');
   eq(m.xp, 120);
   eq(v2.version, 2, 'migrate must not change the original object');
 });
@@ -36,7 +37,16 @@ test('normalize fills in missing settings with the defaults', () => {
   const d = normalize(migrate(v2));
   eq(d.texts[0].settings.step, 30);
   eq(d.texts[0].settings.hints, true);
-  eq(d.prefs, { sound: true, theme: 'dark' });
+  eq(d.prefs.sound, true);
+  eq(d.prefs.theme, 'dark');
+  eq(d.prefs.voice, { enabled: false, stallMs: 3000, cursor: true, privateMode: false, noticeSeen: false });
+});
+
+test('normalize keeps saved voice preferences and fixes an unknown language', () => {
+  const d = normalize({ ...v2, prefs: { voice: { enabled: true, stallMs: 5000 } },
+    texts: [{ ...v2.texts[0], lang: 'fr-FR' }, { ...v2.texts[0], id: 'x', lang: 'klingon' }] });
+  eq([d.prefs.voice.enabled, d.prefs.voice.stallMs, d.prefs.voice.cursor], [true, 5000, true]);
+  eq(d.texts.map(t => t.lang), ['fr-FR', 'auto']);
 });
 
 test('load: reads the v3 key first', () => {

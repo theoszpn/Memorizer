@@ -1,6 +1,6 @@
 /* Saved data: the data model, loading and saving in localStorage. (no DOM) */
 
-import { DEFAULT_SETTINGS } from './config.js';
+import { DEFAULT_SETTINGS, DEFAULT_VOICE, LANGS } from './config.js';
 
 const STORAGE_KEY = 'memorizer.v3';
 // Keys used by older versions. Read once to bring old data over; never written or deleted.
@@ -8,9 +8,11 @@ const OLD_KEYS = ['gapMemorizer.v2'];
 
 /* Data model
    data = {
-     version, xp, streak:{count,lastDay}, prefs:{sound,theme}, session:{screen,textId},
-     texts: [{ id, title, content, createdAt, lastPracticed, settings:{...}, progress }]
+     version, xp, streak:{count,lastDay}, session:{screen,textId},
+     prefs: { sound, theme, voice:{ enabled, stallMs, cursor, privateMode, noticeSeen } },
+     texts: [{ id, title, content, lang, createdAt, lastPracticed, settings:{...}, progress }]
    }
+   lang = 'auto' | 'en-US' | 'fr-FR' (the language of the script, for voice practice)
    progress = { units:[unit], current, mastered, masteredCount, timeSpent, totalPeeks,
                 levelsDone, xpEarned, chunk, wordCount }
    unit = one thing to practice: the full text, one section, or a "chain" of sections.
@@ -20,7 +22,7 @@ const OLD_KEYS = ['gapMemorizer.v2'];
        peeked:[], hinted:[], peeks, hearts, done }
 ------------------------------------------------------------------------------ */
 function defaultData() {
-  return { version: 3, xp: 0, streak: { count: 0, lastDay: null }, prefs: { sound: false, theme: 'auto' }, session: {}, texts: [] };
+  return { version: 3, xp: 0, streak: { count: 0, lastDay: null }, prefs: { sound: false, theme: 'auto', voice: { ...DEFAULT_VOICE } }, session: {}, texts: [] };
 }
 export function validData(d) {
   return d && typeof d === 'object' && Array.isArray(d.texts) &&
@@ -32,9 +34,10 @@ export function normalize(d) {
   out.xp = Number(out.xp) || 0;
   out.streak = { ...base.streak, ...(d.streak || {}) };
   out.prefs = { ...base.prefs, ...(d.prefs || {}) };
+  out.prefs.voice = { ...DEFAULT_VOICE, ...((d.prefs && d.prefs.voice) || {}) };
   out.session = d.session || {};
   out.texts = d.texts.map(t => ({ title: 'Untitled', createdAt: Date.now(), lastPracticed: null, progress: null,
-    ...t, settings: { ...DEFAULT_SETTINGS, ...(t.settings || {}) } }));
+    ...t, lang: LANGS[t.lang] ? t.lang : 'auto', settings: { ...DEFAULT_SETTINGS, ...(t.settings || {}) } }));
   return out;
 }
 // Bring data saved by an older version (or an old backup file) up to date.
@@ -43,8 +46,9 @@ export function migrate(d) {
   const out = { ...d };
   const v = Number(out.version) || 2;   // v2 was the first version with a saved format
   if (v < 3) {
-    // v2 → v3: same shape, only the version number changes for now.
-    // Later milestones add their new fields here (a language per text, struggle memory…).
+    // v2 → v3: each text gets a language setting (guessed from the text until the user picks one).
+    // Voice preferences are filled in by normalize(). Later milestones add their fields here.
+    out.texts = (out.texts || []).map(t => ({ lang: 'auto', ...t }));
     out.version = 3;
   }
   return out;

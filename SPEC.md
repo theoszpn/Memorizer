@@ -99,7 +99,7 @@ tests/
 tools/                    development helpers, e.g. icon.html to make the install icons
 ```
 
-The exact split can change while building, but keep: logic modules with no DOM, one module per screen, and the voice code in its own folder. (M1 created everything above except `fonts/`, `stats.js` and `voice/`.)
+The exact split can change while building, but keep: logic modules with no DOM, one module per screen, and the voice code in its own folder. (M1 created everything above except `fonts/`, `stats.js` and `voice/`; M2 added `voice/`.)
 
 ### 2.3 Running it locally
 
@@ -109,7 +109,7 @@ Start a static server in the project folder and open the `localhost` address: VS
 
 - `tests/index.html` runs unit tests in the browser with a tiny homemade assertion helper (no library) and shows a pass/fail list.
 - Cover at least: tokenizing (punctuation, line breaks, apostrophes, hyphens), scene splitting, hiding styles, data migration, word normalization and matching, the live follower and the final alignment (cases listed in 6.5).
-- End-to-end checks in a real browser (for example with Playwright) where possible. A real microphone can't be tested automatically: test the coach by feeding it fake engine events.
+- End-to-end checks in a real browser (for example with Playwright) where possible. A real microphone can't be tested automatically: test the coach by feeding it fake engine events. `tests/voice-sim.html` loads the app with a pretend recognizer (`tests/fake-speech.js`) driven from the browser console.
 
 ---
 
@@ -346,6 +346,15 @@ For each new heard word:
 5. **Same as the word just said** (the user started again): count a **hesitation** on that word.
 6. **Re-sync:** after `RESYNC_RUN = 3` unmatched words in a row, look for the last 3 heard words as a sequence anywhere in the unit. If it appears exactly once, move the cursor there (the user jumped back to re-read, or ahead). Jumping back marks nothing; jumping ahead marks the jumped-over words **skipped**.
 
+**Added while building M2** (found by testing; see the comments in `follower.js`):
+
+- **Little words** (stop words, or 1–2 letters) only count as a match further ahead if the next heard word follows them in the script, since they appear everywhere.
+- **Repeat** (step 5) only counts when nothing else was heard since the word just said.
+- **Looking back:** before marking words skipped, check whether the heard words just before match the script words just before the target (the user re-read a sentence, then went on from where they were).
+- **First attempt counts:** a word marked wrong keeps that result if the user goes back and says it right. A word marked skipped becomes said if the user goes back and says it.
+- **Numbers in words** next to each other ("one hundred and five") form one unit, never across punctuation.
+- The **final alignment** (6.5) uses as anchors the longest chain of live matches that moves forward in both the reading and the script, ignoring re-reads.
+
 **Timing.** Each script word gets the time it was matched (the heard word's "first seen" time). The gap since the previous matched word is its pause. A pause longer than `max(HESITATION_MS = 2500, 3 × the median pause of this reading)` before a covered word means **hesitated**.
 
 **Interim and final words.**
@@ -397,7 +406,7 @@ The user can change the rating; Enter confirms. Keep all voice constants (`FUZZY
 ### 6.8 Performance with voice
 
 - If voice is available and the user had it on last time, the mic starts on.
-- Words uncover in order as they're said (said style). Space and "Next word" still work.
+- Words uncover in order as they're said (said style). Space and "Next word" still work: with the mic off they check the next word as in v2; with the mic on they give the next covered word, which counts as a prompt (so does tapping a covered word).
 - Stuck → cue, then prompt, as in 6.6. Wrong or skipped → missed style.
 - At the end: time vs target, recall, tricky words, +20 applause.
 - Every word is covered in a performance, so the whole performance feeds the struggle memory.

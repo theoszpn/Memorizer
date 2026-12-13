@@ -148,6 +148,20 @@
 .mastery .acts{display:grid;gap:12px;max-width:420px;margin:0 auto}
 .timer{font-variant-numeric:tabular-nums}
 
+/* Voice in the final recital (M2: a plain look that fits the current style; M3 restyles it) */
+.w.said{color:var(--said);box-shadow:inset 0 -2px 0 var(--said)}
+.w.miss{color:var(--miss);background:var(--miss-l);text-decoration:underline wavy var(--miss) 1.5px;text-underline-offset:5px}
+.icon-btn.mic{position:relative}
+.icon-btn.mic.on{border-color:var(--red);background:var(--miss-l);box-shadow:0 3px 0 var(--red-d)}
+.icon-btn.mic.on::after{content:"";position:absolute;inset:-6px;border-radius:18px;border:3px solid var(--red);opacity:0;animation:micRing 1.6s ease-out infinite}
+@keyframes micRing{0%{transform:scale(.92);opacity:.6}100%{transform:scale(1.18);opacity:0}}
+.voice-status{margin:-4px 0 12px;font-size:14px;font-weight:800;color:var(--muted)}
+.vreport{margin:14px 0 6px;padding:12px;border:2px solid var(--border);border-radius:16px}
+.vreport p{margin:4px 0}
+.vreport .small{font-size:13px;margin-top:10px}
+.tricky{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:6px}
+.tricky span{padding:4px 12px;border-radius:999px;background:var(--miss-l);color:var(--miss);font-weight:800}
+
 /* =========================================================
    9. REDUCED MOTION
    ========================================================= */
