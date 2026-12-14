@@ -4,7 +4,7 @@ import { save, data, getText } from './store.js';
 import { ui, curText } from './session.js';
 import { applyTheme, modalStack, showShortcuts } from './ui/common.js';
 import { renderHome } from './ui/library.js';
-import { openPractice, hintNext, onPrev, onNext } from './ui/rehearsal.js';
+import { openPractice, hintNext, onPrev, onNext, toggleRehearsalMic } from './ui/rehearsal.js';
 import { recitalNext, toggleMic } from './ui/performance.js';
 import { registerServiceWorker } from './pwa.js';
 
@@ -21,6 +21,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowRight' || (e.key === 'Enter' && !onButton)) { e.preventDefault(); onNext(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); onPrev(); }
     else if (e.key === 'h' || e.key === 'H') { e.preventDefault(); hintNext(); }
+    else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleRehearsalMic(); }
     else if (e.key === '?') showShortcuts();
   } else if (ui.screen === 'recital') {
     if (e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); recitalNext(); }

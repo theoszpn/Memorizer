@@ -318,7 +318,7 @@ microphone → engine → words heard → follower → coach → screen + report
   - `no-speech`, `aborted`: restart quietly.
 - **Optional browser extras.** Feature-detect them and never depend on them; check the current MDN / Chrome documentation when building:
   - *Contextual biasing* (telling the recognizer which phrases to expect): pass the script's unusual words (names, jargon).
-  - *On-device recognition*: offer it as **Private mode**, which keeps audio on the device and works offline.
+  - *On-device recognition*: offer it as **Private mode**, which keeps audio on the device and works offline. Built in M4 on `SpeechRecognition.available()` / `install()` and `processLocally`: the language's speech model is checked first and downloaded on a tap if needed (browsers only allow the download right after a tap). If the model is missing, the mic stays off with a message: Private mode never falls back to the online service on its own.
 - **Swappable.** The rest of the app only uses `start()`, `stop()`, `supported` and the words / state / error events, so an offline engine (for example Vosk running in the browser) can be added later without changing anything else. Out of scope for v3.
 
 ### 6.3 Matching words (`match.js`)
@@ -374,7 +374,7 @@ Unit tests must cover: a perfect reading; a skipped word; a skipped sentence; a 
 
 ### 6.6 Rehearsal screen with voice
 
-- **Mic button** in the action bar (shortcut `M`). States: off, listening (green, with a soft pulsing ring and a small level meter, 8.7), reconnecting, and unavailable (button hidden). `aria-pressed` follows the state.
+- **Mic button** in the action bar (shortcut `M`). States: off, listening (green, with a soft pulsing ring and a small level meter, 8.7), reconnecting, and unavailable (button hidden). `aria-pressed` follows the state. The browser gives no audio level, so the meter moves only while words are coming in.
 - **First use:** a one-time sheet explaining what happens and where the audio goes (6.13), then the browser's microphone permission prompt.
 - **Follow-along cursor:** a green text caret before the next expected word; the script scrolls to keep it in view (no smooth scrolling under reduced motion). Can be turned off.
 - Visible words get no special style when said, to keep the script calm to read.
@@ -385,19 +385,25 @@ Unit tests must cover: a perfect reading; a skipped word; a skipped sentence; a 
 - **End of the unit** (cursor past the last word) → after ~1 s, rehearsal complete opens with the report.
 - **Next rehearsal pressed before the end** → the report covers what was read; the rest is "not read".
 - The mic turns off when the user leaves the screen, hides the tab, or after 2 minutes without speech. Leaving the screen discards the current rehearsal's voice results.
-- Read-through with the mic on: the cursor follows along (good practice), but nothing is recorded since no word is covered.
+- Read-through with the mic on: the cursor follows along (good practice), but nothing is recorded since no word is covered. At its end, Rehearsal 1 starts on its own, as if Next had been pressed.
+- **One reading per rehearsal (M4).** The mic comes back on its own at each new rehearsal, and when a script is opened, if voice was on; it follows from the unit's first word. Previous, Repeat this rehearsal, Start over and changing scene start a new reading from the first word too. Closing rehearsal complete without choosing reads the same rehearsal again.
+- No cue or prompt is given while a window is open.
+- A **clean run** with the mic also needs no missed words.
+- Voice results stay temporary until the struggle memory (M5).
 
 ### 6.7 Voice report and suggested rating
 
 Shown on rehearsal complete when the mic was used:
 
 - **Recall:** covered words said ÷ covered words read, e.g. "18 / 20 covered words". Said with cue counts half.
-- **Tricky words:** up to 5 chips (prompted, wrong, skipped or hesitated words), worst first. Tapping one flashes it in the script.
+- **Tricky words:** up to 5 chips (prompted, wrong, skipped or hesitated words), worst first. Three or more missed words in a row (a skipped sentence, visible words included) show as one phrase from where the user lost the thread: "On average we…". Tapping a chip fades the sheet for a moment and makes the word glow in the script.
 - **Pace:** words per minute, compared with the 130 wpm target.
 - **Suggested rating, pre-selected:**
   - Easy: recall ≥ 95% and no prompts.
   - Hard: recall < 80%, or prompts on more than 20% of covered words.
   - Good: otherwise.
+
+The suggested button has a small "Suggested" label. Without the mic, a rating is still suggested from the prompts (5.4): Hard if more than 20% of covered words were prompted, otherwise Good. The final rehearsal of a unit has no rating: with the mic, a short review shows the report, with Continue or Repeat this rehearsal.
 
 The user can change the rating; Enter confirms. Keep all voice constants (`FUZZY_MIN`, `WINDOW`, `RESYNC_RUN`, `HESITATION_MS`, `STALL_MS`, rating thresholds) together at the top of their modules, so they're easy to tune after testing on real scripts.
 
@@ -441,13 +447,14 @@ score = 0.7 × score + 0.3 × event      (recent rehearsals count more, so old t
 - Voice practice on/off (remembered).
 - Prompt me when I'm stuck: off / 2 s / 3 s (default) / 5 s.
 - Follow-along cursor: on (default) / off.
-- Private mode (on-device recognition): only shown if the browser supports it (6.2).
+- Private mode (on-device recognition): only shown if the browser supports it (6.2). Turning it on checks the speech model for the script's language and downloads it if needed.
 
 ### 6.12 When voice isn't available
 
 - No Web Speech API (Firefox, some in-app browsers): no mic button; the gear says "Voice practice works in Chrome, Edge and Safari."
 - Mic refused: a toast with short help on allowing it again in the browser's site settings; voice turns off.
 - Offline: "Voice needs an internet connection in this browser" (unless Private mode is on).
+- No microphone, language not supported, Private mode without its speech model: a toast says what happened and what to do; the mic stays off.
 - In every case the rest of the app works as in v2.
 
 ### 6.13 Privacy

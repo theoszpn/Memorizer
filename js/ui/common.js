@@ -49,7 +49,8 @@ export function openModal({ html, onMount, dismissible = true, onDismiss, focusD
       if (m.prevFocus && document.contains(m.prevFocus)) m.prevFocus.focus({ preventScroll: true });
     },
   };
-  ov.addEventListener('mousedown', e => { if (e.target === ov && dismissible) m.close(true); });
+  // A click beside the window closes it (not while it has faded away for a moment: .peek)
+  ov.addEventListener('mousedown', e => { if (e.target === ov && dismissible && !ov.classList.contains('peek')) m.close(true); });
   $('#modal-root').appendChild(ov);
   modalStack.push(m);
   if (onMount) onMount(ov.firstElementChild, m);
@@ -82,7 +83,7 @@ export function showShortcuts() {
         <span><kbd>←</kbd></span><span>Previous rehearsal</span>
         <span><kbd>H</kbd></span><span>Cue (first letter) on the next covered word</span>
         <span><kbd>Space</kbd></span><span>Next word (performance)</span>
-        <span><kbd>M</kbd></span><span>Microphone on or off (performance)</span>
+        <span><kbd>M</kbd></span><span>Microphone on or off</span>
         <span><kbd>Esc</kbd></span><span>Close a window</span>
         <span><kbd>Tab</kbd></span><span>Move between covered words, then <kbd>Enter</kbd> for a cue or the word</span>
       </div>

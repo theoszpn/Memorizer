@@ -10,18 +10,36 @@
                                   Each word is { text, t }, t = when it was first seen (ms).
      onState(state)               'starting' | 'listening' | 'reconnecting' | 'off'
      onError(code)                a problem that turned the mic off: 'not-allowed', 'audio-capture',
-                                  'network', 'language-not-supported'… */
+                                  'network', 'language-not-supported', 'local-unavailable'…
+
+   Private mode (SPEC 6.2, 6.11): with local = true the browser recognizes speech on the device
+   (`processLocally`), so the audio never leaves it and it works offline. The browser must first
+   download a speech model per language: localStatus() says whether it's there, installLocal()
+   downloads it (only allowed right after a tap or click). */
 
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 export const speechSupported = !!Recognition;
+// On-device recognition: only in browsers that have SpeechRecognition.available()
+export const localSupported = speechSupported && typeof Recognition.available === 'function';
+
+// 'available' | 'downloadable' | 'downloading' | 'unavailable' for this language on this device
+export async function localStatus(lang) {
+  if (!localSupported) return 'unavailable';
+  try { return await Recognition.available({ langs: [lang], processLocally: true }); } catch (e) { return 'unavailable'; }
+}
+// Download the speech model for this language. Resolves to true once it's installed.
+export async function installLocal(lang) {
+  if (!localSupported || typeof Recognition.install !== 'function') return false;
+  try { return await Recognition.install({ langs: [lang], processLocally: true }); } catch (e) { return false; }
+}
 
 // After these errors, trying again is pointless: the mic turns off and the user is told why
-const FATAL = new Set(['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported']);
+const FATAL = new Set(['not-allowed', 'service-not-allowed', 'audio-capture', 'network', 'language-not-supported', 'local-unavailable']);
 const QUICK_END_MS = 1500;   // a session shorter than this counts as a failed start…
 const MAX_BACKOFF_MS = 5000; // …and we wait longer and longer (up to this) before trying again
 const STOP_WAIT_MS = 2000;   // stop(): wait at most this long for the last words
 
-export function createEngine({ lang, phrases = [], onWords = () => {}, onState = () => {}, onError = () => {} }) {
+export function createEngine({ lang, local = false, phrases = [], onWords = () => {}, onState = () => {}, onError = () => {} }) {
   let rec = null;             // the current recognition session
   let wanted = false;         // the user wants the mic on
   let state = 'off';
@@ -41,6 +59,7 @@ export function createEngine({ lang, phrases = [], onWords = () => {}, onState =
     r.continuous = true;         // keep listening across sentences
     r.interimResults = true;     // give guesses while the user is still speaking
     r.maxAlternatives = 1;
+    if (local) r.processLocally = true;   // Private mode: recognize on the device only
     // Optional: tell the recognizer which unusual words to expect (names, jargon). Not in every browser.
     if (usePhrases && 'phrases' in r) {
       try { r.phrases = phrases.map(p => new window.SpeechRecognitionPhrase(p, 2)); } catch (e) { usePhrases = false; }
@@ -69,6 +88,8 @@ export function createEngine({ lang, phrases = [], onWords = () => {}, onState =
 
   function onRecError(code) {
     if (code === 'phrases-not-supported') { usePhrases = false; return; }   // the restart goes on without them
+    // In Private mode this error means the language's speech model isn't on the device
+    if (local && code === 'service-not-allowed') code = 'local-unavailable';
     if (!FATAL.has(code)) return;          // 'no-speech', 'aborted'…: onEnd restarts quietly
     wanted = false;
     onError(code);

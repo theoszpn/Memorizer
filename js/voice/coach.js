@@ -10,6 +10,7 @@
                                when off, why: 'user' | 'silence' | 'hidden' | 'error' | 'finish' | 'leave'
      onError(code)             the mic turned off because of a problem (engine.js lists the codes)
      onHeard()                 the first words were heard
+     onActivity()              words are coming in (for the level meter)
      isCovered(i)              the screen says whether word i is still covered
 
    Tuning: change these after testing on real scripts. */
@@ -20,8 +21,9 @@ export { speechSupported };
 export const SILENCE_OFF_MS = 120000;   // the mic turns off after 2 minutes without speech
 const TICK_MS = 200;                    // how often the coach checks whether the user is stuck
 
-export function createCoach({ words, from, to, lang, stallMs = 3000, isCovered = () => false,
-  onWord = () => {}, onCursor = () => {}, onStuck = () => {}, onState = () => {}, onError = () => {}, onHeard = () => {} }) {
+export function createCoach({ words, from, to, lang, local = false, stallMs = 3000, isCovered = () => false,
+  onWord = () => {}, onCursor = () => {}, onStuck = () => {}, onState = () => {}, onError = () => {}, onHeard = () => {},
+  onActivity = () => {} }) {
   let follower = null, engine = null, ticker = null, offReason = null;
   let heardAny = false, lastActivity = 0;
   // Stuck detection: the cursor word, since when, and how much help was given on it
@@ -31,6 +33,7 @@ export function createCoach({ words, from, to, lang, stallMs = 3000, isCovered =
     if (!final.length && !interim.length) return;
     lastActivity = Date.now();
     if (!heardAny) { heardAny = true; onHeard(); }
+    onActivity();
     // Final words change the real follower: these results count
     if (final.length) {
       follower.feedWords(final);
@@ -62,9 +65,10 @@ export function createCoach({ words, from, to, lang, stallMs = 3000, isCovered =
     const now = Date.now();
     if (now - lastActivity > SILENCE_OFF_MS) { stop('silence'); return; }
     // Stuck: only once the user has started speaking, and only on a covered word
-    if (!heardAny || !stallMs || cursor >= to || !isCovered(cursor)) return;
+    const stall = typeof stallMs === 'function' ? stallMs() : stallMs;   // 0 = never help
+    if (!heardAny || !stall || cursor >= to || !isCovered(cursor)) return;
     const quietFor = now - Math.max(lastActivity, stage ? stageAt : cursorAt);
-    if (stage < 2 && quietFor >= stallMs) {
+    if (stage < 2 && quietFor >= stall) {
       stage++; stageAt = now;
       onStuck(cursor, stage);
     }
@@ -91,7 +95,7 @@ export function createCoach({ words, from, to, lang, stallMs = 3000, isCovered =
       setCursor(follower.cursorWord());
       if (!engine) {
         engine = createEngine({
-          lang, phrases: unusualWords(words, from, to), onWords,
+          lang, local, phrases: unusualWords(words, from, to), onWords,
           onState: s => onState(s, s === 'off' ? offReason : null),
           onError: code => { offReason = 'error'; stop('error'); onError(code); },
         });

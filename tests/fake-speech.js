@@ -9,6 +9,8 @@
      fakeSpeech.log                                what the app asked the recognizer to do
 
    Open voice-sim.html?nospeech to see the app in a browser without speech recognition (like Firefox).
+   Open voice-sim.html?local=downloadable (or available, unavailable) for a browser that can recognize
+   on the device (Private mode), with the speech model in that state. install() takes 1 s.
 */
 (function () {
   if (location.search.includes('nospeech')) {
@@ -18,6 +20,8 @@
   }
   const log = [];
   let current = null;
+  const localParam = (location.search.match(/local=(\w+)/) || [])[1];
+  let localState = localParam || null;
 
   class FakeRecognition {
     constructor() {
@@ -28,7 +32,12 @@
     start() {
       if (this.running) throw new DOMException('already started', 'InvalidStateError');
       this.running = true; current = this;
-      log.push(`start ${this.lang}`);
+      log.push(`start ${this.lang}${this.processLocally ? ' (on device)' : ''}`);
+      // On the device without the speech model: the browser refuses
+      if (this.processLocally && localState !== 'available') {
+        setTimeout(() => { if (this.onerror) this.onerror({ error: 'service-not-allowed' }); this.finish(); }, 20);
+        return;
+      }
       setTimeout(() => this.onstart && this.onstart(), 20);
     }
     stop() {
@@ -56,6 +65,16 @@
   }
 
   const wait = ms => new Promise(r => setTimeout(r, ms));
+  if (localState) {
+    FakeRecognition.available = async ({ langs }) => { log.push(`available ${langs}`); return localState; };
+    FakeRecognition.install = async ({ langs }) => {
+      log.push(`install ${langs}`);
+      if (localState === 'unavailable') return false;
+      await wait(1000);
+      localState = 'available';
+      return true;
+    };
+  }
   window.SpeechRecognition = FakeRecognition;
   window.webkitSpeechRecognition = FakeRecognition;
   window.fakeSpeech = {
