@@ -6,9 +6,9 @@ export const STEP_MIN = 5, STEP_MAX = 50, STEP_DELTA = 5;
 export const XP = { level: 10, noPeek: 5, master: 50, recital: 20 };
 export const DEFAULT_SETTINGS = { step: 20, style: 'random', chunk: false, hints: true, adaptive: true, challenge: false };
 export const STYLE_OPTS = [
-  ['random', '🎲 Random', 'any word'],
-  ['easy',   '🌱 Easy start', 'small words first'],
-  ['hard',   '🔥 Hard start', 'key words first'],
+  ['random', 'Random', 'any word'],
+  ['easy',   'Easy start', 'small words first'],
+  ['hard',   'Hard start', 'key words first'],
 ];
 // Short "glue" words in English and French. The hiding styles use both lists together;
 // language detection (text.js) compares how many of each a script contains.
@@ -24,8 +24,6 @@ export const LANG_OPTS = [['auto', 'Auto'], ['en-US', 'English'], ['fr-FR', 'Fra
 
 // Voice practice preferences (saved in data.prefs.voice)
 export const DEFAULT_VOICE = { enabled: false, stallMs: 3000, cursor: true, privateMode: false, noticeSeen: false };
-export const LINES = ["You've got this!", 'Read it out loud!', 'Almost there!', 'No peeking… unless you need to 😉',
-  'One level at a time!', 'Your brain is a muscle. Flex it!', 'Practice makes perfect!'];
 export const SAMPLE = {
   title: 'Sample: Why sleep matters',
   content: `Good morning everyone. Today I want to talk about something we all do every night, yet rarely think about: sleep. On average, we spend about a third of our lives asleep, and that time is anything but wasted.

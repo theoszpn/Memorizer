@@ -1,7 +1,7 @@
 /* Shared UI helpers: DOM shortcuts, toasts, theme, modals. */
 
 import { data } from '../store.js';
-import { mascot } from './mascot.js';
+import { icon } from './icons.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const app = $('#app');
@@ -15,12 +15,13 @@ export function toast(msg, ms = 2200) {
   $('#toast-root').appendChild(el);
   setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, ms);
 }
-export function floatXP(n) {
-  if (n <= 0) return;
+// A quiet "+10 applause" note that rises and fades (used when no sheet shows the applause)
+export function floatApplause(n) {
+  if (n <= 0 || reducedMotion.matches) return;
   const el = document.createElement('div');
-  el.className = 'xpfloat'; el.textContent = `+${n} XP`;
+  el.className = 'applause-note'; el.textContent = `+${n} applause`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1400);
+  setTimeout(() => el.remove(), 1700);
 }
 
 export function applyTheme() {
@@ -28,7 +29,7 @@ export function applyTheme() {
   if (t === 'auto') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
 }
-export const THEME_ICON = { auto: '🌓', light: '☀️', dark: '🌙' };
+export const THEME_ICON = { auto: icon('auto'), light: icon('sun'), dark: icon('moon') };
 
 /* ---------------------------- 6. MODALS ---------------------------- */
 export const modalStack = [];
@@ -59,11 +60,12 @@ export function openModal({ html, onMount, dismissible = true, onDismiss, focusD
   else { const f = ov.querySelector('[data-autofocus]') || ov.querySelector('button, input'); if (f) f.focus({ preventScroll: true }); }
   return m;
 }
-export function confirmModal({ title, text, ok = 'Yes', okClass = 'red', cancel = 'Cancel', mood = 'oops' }) {
+// okClass: 'danger' (red label, for deleting or replacing) or '' (the green primary button)
+export function confirmModal({ title, text, ok = 'Yes', okClass = 'danger', cancel = 'Cancel' }) {
   return new Promise(resolve => {
     openModal({
-      html: `<div class="center">${mascot(mood, 80)}<h2>${title}</h2><p class="muted">${text}</p></div>
-        <div class="acts"><button class="btn ${okClass}" data-ok>${ok}</button><button class="btn ghost" data-cancel data-autofocus>${cancel}</button></div>`,
+      html: `<h2>${title}</h2><p class="muted">${text}</p>
+        <div class="acts"><button class="btn ${okClass}" data-ok>${ok}</button><button class="btn secondary" data-cancel data-autofocus>${cancel}</button></div>`,
       onDismiss: () => resolve(false),
       onMount(el, m) {
         $('[data-ok]', el).onclick = () => { m.close(); resolve(true); };
@@ -74,17 +76,17 @@ export function confirmModal({ title, text, ok = 'Yes', okClass = 'red', cancel 
 }
 export function showShortcuts() {
   openModal({
-    html: `<h2>⌨️ Keyboard shortcuts</h2>
+    html: `<h2>Keyboard shortcuts</h2>
       <div class="shortcuts">
-        <span><kbd>→</kbd> <kbd>Enter</kbd></span><span>Next level / continue</span>
-        <span><kbd>←</kbd></span><span>Previous level</span>
-        <span><kbd>H</kbd></span><span>First-letter hint on the next hidden word</span>
-        <span><kbd>Space</kbd></span><span>Next word (final recital)</span>
-        <span><kbd>M</kbd></span><span>Microphone on/off (final recital)</span>
+        <span><kbd>→</kbd> <kbd>Enter</kbd></span><span>Next rehearsal, or continue</span>
+        <span><kbd>←</kbd></span><span>Previous rehearsal</span>
+        <span><kbd>H</kbd></span><span>Cue (first letter) on the next covered word</span>
+        <span><kbd>Space</kbd></span><span>Next word (performance)</span>
+        <span><kbd>M</kbd></span><span>Microphone on or off (performance)</span>
         <span><kbd>Esc</kbd></span><span>Close a window</span>
-        <span><kbd>Tab</kbd></span><span>Move between hidden words, then <kbd>Enter</kbd> to peek</span>
+        <span><kbd>Tab</kbd></span><span>Move between covered words, then <kbd>Enter</kbd> for a cue or the word</span>
       </div>
-      <div class="acts"><button class="btn" data-x data-autofocus>Got it</button></div>`,
+      <div class="acts"><button class="btn" data-x data-autofocus>Done</button></div>`,
     onMount(el, m) { $('[data-x]', el).onclick = () => m.close(); },
   });
 }

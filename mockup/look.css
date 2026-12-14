@@ -1,0 +1,174 @@
+/* Gap Memorizer's look, second draft: calm and plain, in the spirit of Apple's and Notion's apps,
+   with a quiet green as the only accent. Tokens and components for the M3 mockup.
+   A theme is set with data-theme on any element, so the mockup can show light and dark side by side.
+   In the app, data-theme sits on <html> and these rules move into css/tokens.css and css/components.css. */
+
+:root {
+  /* The interface uses the device's own font: San Francisco on Apple devices, Segoe UI on Windows */
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* The script gets a reading face; the mockup can switch it (see page.css) */
+  --script: "Literata", Georgia, serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ---------- Tokens. All text pairs pass WCAG AA (4.5:1). */
+[data-theme="light"] {
+  --bg: #F7F8F7;          /* app background, a faint green-grey */
+  --surface: #FFFFFF;     /* the script page, lists, sheets */
+  --fill: #EFF1EF;        /* secondary buttons, segmented control, tracks */
+  --fill-hover: #E4E8E5;
+  --text: #1C201E;
+  --muted: #68706A;
+  --hairline: rgb(28 40 32 / .1);
+  --accent: #2F7A55;      /* green: primary button, progress, said words */
+  --accent-hover: #276A49;
+  --accent-text: #2F7A55; /* green used as text or a line */
+  --accent-soft: #E6F1EA;
+  --on-accent: #FFFFFF;
+  --cover: #E1E6E2;       /* a covered word */
+  --cover-hover: #D3DAD5;
+  --warn: #8A5A00; --warn-bg: #FBF0D9;   /* prompted */
+  --miss: #B83A2E; --miss-bg: #FCE9E6;   /* missed, danger */
+  --shadow-sm: 0 1px 2px rgb(20 30 24 / .08), 0 0 0 .5px rgb(20 30 24 / .06);
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #151816;
+  --surface: #1C201E;
+  --fill: #272C29;
+  --fill-hover: #313733;
+  --text: #E8ECE9;
+  --muted: #9CA49E;
+  --hairline: rgb(232 236 233 / .09);
+  --accent: #2F7A55;
+  --accent-hover: #378C62;
+  --accent-text: #7BC9A0;
+  --accent-soft: rgb(123 201 160 / .13);
+  --on-accent: #FFFFFF;
+  --cover: #313733;
+  --cover-hover: #3B423D;
+  --warn: #E6B65C; --warn-bg: rgb(230 182 92 / .15);
+  --miss: #F0907F; --miss-bg: rgb(240 144 127 / .16);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / .4), 0 0 0 .5px rgb(255 255 255 / .06);
+  color-scheme: dark;
+}
+
+.screen {
+  background: var(--bg); color: var(--text);
+  font: 400 16px/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+}
+.screen :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
+
+/* ---------- Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 44px; padding: 0 16px; flex: none;
+  font: 600 16px/1 var(--ui); color: var(--text);
+  background: var(--fill); border: 0; border-radius: 10px; cursor: pointer;
+  transition: background .15s, transform .1s var(--ease);
+}
+.btn:hover { background: var(--fill-hover); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.danger { color: var(--miss); }
+.btn.plain { background: none; color: var(--accent-text); padding: 0 8px; }
+.btn.plain:hover { background: var(--accent-soft); }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.grow { flex: 1; }
+.btn.square { width: 44px; padding: 0; }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  color: var(--muted); background: none; border: 0; border-radius: 10px; cursor: pointer;
+}
+.icon-btn:hover { background: var(--fill); color: var(--text); }
+
+/* Small labels, Notion style: soft background, no outline */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px;
+  font: 500 13px/1 var(--ui); color: var(--muted); background: var(--fill); border-radius: 5px; white-space: nowrap;
+}
+.tag.green { color: var(--accent-text); background: var(--accent-soft); }
+.tag.red { color: var(--miss); background: var(--miss-bg); }
+
+/* ---------- Progress: a thin line */
+.progress { height: 3px; background: var(--fill); overflow: hidden; }
+.progress i { display: block; height: 100%; width: var(--p); background: var(--accent-text); border-radius: 0 3px 3px 0; transition: width .5s var(--ease); }
+
+/* ---------- Segmented control (running order) */
+.segmented {
+  display: flex; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none;
+  background: var(--fill); border-radius: 10px;
+}
+.segmented button {
+  flex: none; display: inline-flex; align-items: center; gap: 5px;
+  height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: 500 14px/1 var(--ui); color: var(--muted); white-space: nowrap;
+}
+.segmented .done { color: var(--text); }
+.segmented .done svg { color: var(--accent-text); }
+.segmented .cur { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow-sm); }
+.segmented .locked { cursor: not-allowed; opacity: .55; }
+
+/* ---------- The script */
+.script { font: 400 22px/1.75 var(--script); font-optical-sizing: auto; }
+.script p { margin: 0 0 .9em; max-width: 34em; }
+
+.w { display: inline-block; position: relative; line-height: 1.3; border-radius: 4px; }
+
+/* Covered: a soft rounded bar the width of the word */
+.w.cov { color: transparent; cursor: pointer; }
+.w.cov::before {
+  content: ''; position: absolute; inset: .1em -.03em .06em; border-radius: .22em;
+  background: var(--cover); transition: background .15s, opacity .18s var(--ease), transform .18s var(--ease);
+}
+.w.cov:hover::before, .w.cov.hover::before { background: var(--cover-hover); }
+.w.cov:focus-visible { outline-offset: 3px; }
+/* Cue: the first letter, shown on the bar */
+.w.cue::after {
+  content: attr(data-cue) '…'; position: absolute; left: .18em; top: 50%; transform: translateY(-50%);
+  font: 500 .8em/1 var(--ui); color: var(--muted);
+}
+/* Newly covered: the bars grow in from the left, one after another (--i staggers them) */
+.w.cov.enter::before { animation: cover-in .26s var(--ease) calc(var(--i, 0) * 14ms) both; transform-origin: left center; }
+@keyframes cover-in { from { opacity: 0; transform: scaleX(.4); } }
+/* Uncovered: the bar fades as the word appears */
+.w.reveal { color: inherit; transition: color .2s var(--ease); }
+.w.reveal::before { opacity: 0; transform: scale(.96); }
+.w.reveal::after { opacity: 0; }
+
+/* Revealed words keep what happened to them, never by color alone */
+.w.said { color: var(--accent-text); text-decoration: underline 1px color-mix(in srgb, var(--accent-text) 45%, transparent); text-underline-offset: .22em; }
+.w.prompted, .w.missed, .w.note { margin: 0 -.1em; padding: 0 .1em; }
+.w.prompted { background: var(--warn-bg); text-decoration: underline dotted 2px var(--warn); text-underline-offset: .24em; }
+.w.missed { background: var(--miss-bg); text-decoration: underline wavy 1.5px var(--miss); text-underline-offset: .24em; }
+/* Director's notes: from yellow to red as a word gives more trouble (--s from 0 to 1) */
+.w.note { background: color-mix(in oklab, var(--miss-bg) calc(var(--s) * 100%), var(--warn-bg)); }
+
+/* Follow-along cursor: a green text caret just before the word to say next */
+.caret { display: inline-block; position: relative; width: 0; }
+.caret::before {
+  content: ''; position: absolute; left: -.13em; top: -.92em; width: 2px; height: 1.12em;
+  background: var(--accent-text); border-radius: 1px; animation: blink 1.1s steps(1) infinite;
+}
+@keyframes blink { 55% { opacity: 0; } }
+
+/* ---------- Voice: listening level and mic button */
+.level { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.level i { width: 3px; height: 40%; background: var(--accent-text); border-radius: 1px; animation: level .9s ease-in-out infinite alternate; }
+.level i:nth-child(2) { animation-delay: -.3s; }
+.level i:nth-child(3) { animation-delay: -.6s; }
+@keyframes level { to { height: 100%; } }
+.off .level { display: none; }
+
+.mic { border-radius: 50%; }
+.mic[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-text); animation: mic-ring 1.8s ease-out infinite; }
+@keyframes mic-ring {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-text) 35%, transparent); }
+  to { box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent-text) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen *, .screen *::before, .screen *::after { animation: none !important; transition: none !important; }
+}

@@ -1,8 +1,10 @@
 # Gap Memorizer
 
-Learn a script by heart, one level at a time. A static web app: HTML, CSS and plain JavaScript, with no build step and no server code.
+Learn a script by heart, one rehearsal at a time: each rehearsal covers a few more words until you can say it all from memory. A static web app: HTML, CSS and plain JavaScript, with no build step and no server code.
 
-**Voice practice (first version):** in the **Final recital** (gear ⚙️ → 🎤 Final recital), turn on the 🎙️ mic and recite. The words you say uncover themselves. If you're stuck for 3 seconds you get the first letter, then the whole word. At the end you see how many words you recalled and which ones were tricky. Voice works in Chrome and Edge (and Safari, best effort), not in Firefox. Each script has a language setting (Auto, English, Français) in its editor.
+**Look (M3):** calm and plain, in the spirit of Apple and Notion, with a quiet green accent. It uses the device's own fonts (a serif for the script), so nothing is downloaded. The approved mockup is in `mockup/` (reference only, not part of the app).
+
+**Voice practice (first version):** in the **Performance** (settings button at the top right of a rehearsal → Give the performance), turn on the mic and recite. The words you say uncover themselves. If you're stuck for 3 seconds you get the first letter, then the whole word. At the end you see how many words you recalled and which ones were tricky. Voice works in Chrome and Edge (and Safari, best effort), not in Firefox. Each script has a language setting (Auto, English, Français) in its editor.
 
 - [SPEC.md](SPEC.md): the full specification (v3) and its milestones.
 - [SPEC-v2.md](SPEC-v2.md): the previous version, kept for history.
@@ -25,7 +27,7 @@ On `localhost` the app always loads your latest edits; the offline cache is only
 
 With the server running, open <http://localhost:5173/tests/>. It runs the unit tests for the logic modules (including the word matching and the follower) and lists what passes and fails.
 
-**Trying voice without a microphone:** open <http://localhost:5173/tests/voice-sim.html>. It's the real app with a pretend speech recognizer. Open a Final recital, turn on the mic, then type in the browser console (F12), for example:
+**Trying voice without a microphone:** open <http://localhost:5173/tests/voice-sim.html>. It's the real app with a pretend speech recognizer. Open a performance, turn on the mic, then type in the browser console (F12), for example:
 
 ```js
 fakeSpeech.say('good morning everyone today I want to talk')
@@ -55,7 +57,7 @@ After the first visit it works offline.
 
 ## Bring your texts over from the old version
 
-Each website keeps its own saved data, so texts from the old single-file version don't appear here by themselves. In the old version click **Export backup**, then in this one click **Import backup** and pick that file.
+Each website keeps its own saved data, so scripts from the old single-file version don't appear here by themselves. In the old version click **Export backup**, then in this one click **Import backup** and pick that file.
 
 ## Project structure
 
@@ -66,7 +68,7 @@ sw.js                   service worker: offline cache and updates
 css/                    tokens.css (colors, fonts), components.css, screens.css
 js/                     main.js (startup), pwa.js, and the logic modules:
                         config, helpers, store (saved data), session, text, levels, game
-js/ui/                  one module per screen, plus shared UI (common, controls, effects, mascot)
+js/ui/                  one module per screen, plus shared UI (common, controls, effects, icons)
 js/voice/               voice practice: engine (speech recognition), match (word matching),
                         follower (where the reader is, and the final check), coach (connects them to a screen)
 icons/                  app-install icons, made with tools/icon.html

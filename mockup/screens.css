@@ -1,0 +1,60 @@
+/* Layout of the two mocked screens: the library and the rehearsal screen (SPEC 4.1, 4.3). */
+
+h1, h2, h3 { margin: 0; }
+
+/* ---------- Library: a large title, then one grouped list (like Apple's Settings, or a Notion page list) */
+.library { padding: 28px 16px 24px; }
+.lib-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lib-head h1 { font: 700 32px/1.1 var(--ui); letter-spacing: -.025em; }
+.lib-stats { display: flex; gap: 16px; margin: 6px 0 22px; font-size: 14px; color: var(--muted); }
+.lib-stats b { color: var(--text); font-weight: 600; }
+
+.group { list-style: none; margin: 0; padding: 0; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-sm); overflow: hidden; }
+.row {
+  position: relative; display: grid; grid-template-columns: 32px 1fr auto; gap: 0 14px; align-items: start;
+  padding: 14px 8px 14px 16px; cursor: pointer;
+}
+.row:hover { background: color-mix(in srgb, var(--fill) 55%, transparent); }
+.row + .row::before {   /* hairline divider, inset past the ring, as in Apple lists */
+  content: ''; position: absolute; top: 0; left: 62px; right: 0; height: 1px; background: var(--hairline);
+}
+.row h3 { font: 600 17px/1.3 var(--ui); letter-spacing: -.01em; }
+.row .meta { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.row .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.row .more { margin-top: -6px; }
+.ring { display: block; margin-top: 2px; }
+.ring .track { fill: none; stroke: var(--fill); stroke-width: 3.5; }
+.ring .arc { fill: none; stroke: var(--accent-text); stroke-width: 3.5; stroke-linecap: round; }
+.ring .full { fill: var(--accent); }
+
+.lib-foot { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
+.lib-foot .btn { font-size: 15px; height: 36px; }
+
+/* ---------- Rehearsal: the script as a plain page, controls kept out of its way */
+.rehearsal { background: var(--surface); display: flex; flex-direction: column; }
+.nav { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; gap: 8px; height: 52px; padding: 0 8px; }
+.nav-title { text-align: center; font: 600 15px/1.2 var(--ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r-body { padding: 20px 20px 0; }
+.r-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.r-head h1 { font: 700 26px/1.15 var(--ui); letter-spacing: -.02em; }
+.r-sub { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.vstatus { display: flex; align-items: center; gap: 7px; margin: 6px 0 0; min-height: 20px; font-size: 14px; color: var(--accent-text); }
+.vstatus.off { color: var(--muted); }
+.r-body .segmented { margin: 18px 0 22px; }
+
+.bar {
+  display: flex; align-items: center; gap: 10px; margin-top: 8px; padding: 12px 16px 16px;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(14px);
+  position: sticky; bottom: 0;
+}
+.prev-label { display: none; }
+
+@container (min-width: 620px) {
+  .library { padding: 40px 32px 32px; }
+  .r-body { width: 100%; max-width: 680px; margin: 0 auto; padding: 28px 32px 0; }
+  .script { font-size: 23px; }
+  .bar { padding: 14px max(32px, calc((100% - 680px) / 2 + 32px)) 18px; }
+  .prev-label { display: inline; }
+  .btn.prev { width: auto; padding: 0 14px 0 10px; }
+}

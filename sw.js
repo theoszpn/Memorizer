@@ -2,13 +2,13 @@
    - On install it saves ("precaches") every file of the app in a cache named after VERSION.
    - Then it answers the app's requests from that cache first: fast, and it works offline.
    - On localhost it asks the network first instead, so your edits show up on a normal reload.
-   - Other sites (e.g. Google Fonts) are left to the browser.
+   - Requests to other sites are left to the browser.
 
    When you release a new version: bump VERSION. Browsers then download the new files in the
    background and the app shows "New version available · Reload".
    When you add a file to the app: add it to FILES too. */
 
-const VERSION = 'memorizer-v3.0.0-m2';
+const VERSION = 'memorizer-v3.0.0-m3';
 
 const FILES = [
   './',
@@ -28,7 +28,7 @@ const FILES = [
   'js/game.js',
   'js/ui/common.js',
   'js/ui/effects.js',
-  'js/ui/mascot.js',
+  'js/ui/icons.js',
   'js/ui/controls.js',
   'js/ui/library.js',
   'js/ui/editor.js',

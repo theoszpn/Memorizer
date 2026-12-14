@@ -3,9 +3,12 @@
 import { STEP_MIN, STEP_MAX } from '../config.js';
 import { $ } from './common.js';
 
-const stepLabel = (step, n) => `${step}%` + (n ? ` · ≈ ${Math.max(1, Math.round(n * step / 100))} words` : '');
+const stepLabel = (step, n) => {
+  const k = Math.max(1, Math.round(n * step / 100));
+  return `${step}%` + (n ? `, about ${k} word${k === 1 ? '' : 's'}` : '');
+};
 export function sliderHTML(step) {
-  return `<label class="lbl" for="step">Words hidden per level</label>
+  return `<label class="lbl" for="step">Words covered per rehearsal</label>
     <div class="slider-wrap"><input type="range" id="step" min="${STEP_MIN}" max="${STEP_MAX}" step="1" value="${step}"><output id="stepOut"></output></div>`;
 }
 export function bindSlider(root, getN, onChange) {

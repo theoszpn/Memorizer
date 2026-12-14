@@ -1,4 +1,4 @@
-/* Game layer: XP and the daily streak. */
+/* Game layer: applause (stored as xp) and the daily rehearsal streak. */
 
 import { dayKey, yesterdayKey } from './helpers.js';
 import { data } from './store.js';
@@ -16,7 +16,7 @@ export function markPracticed() {
   if (s.lastDay !== today) {
     s.count = s.lastDay === yesterdayKey() ? s.count + 1 : 1;
     s.lastDay = today;
-    if (s.count > 1) toast(`🔥 ${s.count}-day streak!`);
+    if (s.count > 1) toast(`${s.count}-day rehearsal streak`);
   }
   const t = curText();
   if (t) t.lastPracticed = Date.now();

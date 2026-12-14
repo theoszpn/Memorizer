@@ -15,7 +15,7 @@ export function fmtDur(ms) {
 }
 export const fmtClock = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export function ago(ts) {
-  if (!ts) return 'Not practiced yet';
+  if (!ts) return 'not rehearsed yet';
   const days = Math.round((new Date(dayKey()) - new Date(dayKey(new Date(ts)))) / 86400000);
-  return days <= 0 ? 'Practiced today' : days === 1 ? 'Practiced yesterday' : `Practiced ${days} days ago`;
+  return days <= 0 ? 'rehearsed today' : days === 1 ? 'rehearsed yesterday' : `rehearsed ${days} days ago`;
 }

@@ -1,45 +1,58 @@
-/* Design tokens: colors and fonts for the light and dark themes. */
+/* Design tokens (SPEC 8.3, 8.4): colors and fonts for the light and dark themes.
+   Calm and plain, with one quiet green accent. Every text pair passes WCAG AA (4.5:1).
+   The dark values appear twice: once for "auto" when the device is in dark mode,
+   once for the manual dark theme (data-theme="dark" on <html>). */
 
-/* =========================================================
-   1. DESIGN TOKENS (light theme, then dark theme)
-   ========================================================= */
 :root{
-  --green:#3DA81E; --green-d:#2B8013; --green-bright:#58CC2A; --green-l:#E3F6D8;
-  --blue:#1693D1; --blue-d:#0E72A6; --blue-l:#DDF2FC; --hint:#0E72A6;
-  --orange:#FF9F1A; --orange-text:#A35400; --orange-l:#FFF0D9;
-  --red:#FF4B4B; --red-d:#D93636;
-  --gold:#FFC800; --gold-d:#E0A100; --gold-text:#8A6200;
-  --bg:#FFFFFF; --surface:#FFFFFF; --surface-2:#F5F7F8;
-  --border:#E5E5E5; --border-d:#CFCFCF;
-  --text:#3C3C4A; --muted:#777788;
-  --pill:#E8ECF1; --pill-d:#CBD3DD;
-  --elephant:#A9BEE3; --elephant-d:#8AA3D3; --ear:#F7B4C9;
-  --shadow:rgba(20,30,40,.10);
-  --said:#1F7A3A; --miss:#C0392B; --miss-l:#FDE6E3;
-  --font:"Nunito", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* The device's own interface font: San Francisco on Apple, Segoe UI on Windows, Roboto on Android */
+  --ui:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif;
+  /* The device's reading serif for the script: New York or Charter on Apple, Sitka or Georgia on Windows */
+  --script:ui-serif, Charter, "Iowan Old Style", "Sitka Text", Georgia, "Noto Serif", serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+
+  --bg:#F7F8F7;            /* app background, a faint green-grey */
+  --surface:#FFFFFF;       /* script page, lists, sheets */
+  --fill:#EFF1EF;          /* secondary buttons, segmented control, tracks */
+  --fill-hover:#E4E8E5;
+  --raised:#FFFFFF;        /* the chosen segment of a segmented control */
+  --text:#1C201E;
+  --muted:#68706A;
+  --hairline:rgb(28 40 32 / .1);
+  --accent:#2F7A55;        /* green fill: primary button, finished ring */
+  --accent-hover:#276A49;
+  --accent-text:#2F7A55;   /* green as text or a line: progress, said words, caret, links */
+  --accent-soft:#E6F1EA;
+  --on-accent:#FFFFFF;
+  --cover:#E1E6E2;         /* a covered word */
+  --cover-hover:#D3DAD5;
+  --warn:#8A5A00; --warn-bg:#FBF0D9;   /* prompted */
+  --miss:#B83A2E; --miss-bg:#FCE9E6;   /* missed, danger */
+  --shadow-sm:0 1px 2px rgb(20 30 24 / .08), 0 0 0 .5px rgb(20 30 24 / .06);
+  --shadow-lg:0 20px 50px -12px rgb(20 30 24 / .28), 0 0 0 .5px rgb(20 30 24 / .08);
+  --scrim:rgb(20 26 22 / .32);
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#131B21; --surface:#1B252D; --surface-2:#222E37;
-    --border:#2F3D48; --border-d:#25313A;
-    --text:#ECF1F4; --muted:#97A6B2;
-    --pill:#34434F; --pill-d:#26333D;
-    --green-l:#1F3A16; --blue-l:#123447; --hint:#7FD0FF;
-    --orange-l:#3A2A12; --orange-text:#FFB65C; --gold-text:#FFD54D;
-    --shadow:rgba(0,0,0,.35);
-    --said:#7BE08F; --miss:#FF8A80; --miss-l:#3F1E1C;
+    --bg:#151816; --surface:#1C201E; --fill:#272C29; --fill-hover:#313733; --raised:#454C47;
+    --text:#E8ECE9; --muted:#9CA49E; --hairline:rgb(232 236 233 / .09);
+    --accent:#2F7A55; --accent-hover:#378C62; --accent-text:#7BC9A0; --accent-soft:rgb(123 201 160 / .13); --on-accent:#FFFFFF;
+    --cover:#313733; --cover-hover:#3B423D;
+    --warn:#E6B65C; --warn-bg:rgb(230 182 92 / .15); --miss:#F0907F; --miss-bg:rgb(240 144 127 / .16);
+    --shadow-sm:0 1px 2px rgb(0 0 0 / .4), 0 0 0 .5px rgb(255 255 255 / .06);
+    --shadow-lg:0 20px 50px -12px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .08);
+    --scrim:rgb(0 0 0 / .5);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#131B21; --surface:#1B252D; --surface-2:#222E37;
-  --border:#2F3D48; --border-d:#25313A;
-  --text:#ECF1F4; --muted:#97A6B2;
-  --pill:#34434F; --pill-d:#26333D;
-  --green-l:#1F3A16; --blue-l:#123447; --hint:#7FD0FF;
-  --orange-l:#3A2A12; --orange-text:#FFB65C; --gold-text:#FFD54D;
-  --shadow:rgba(0,0,0,.35);
-  --said:#7BE08F; --miss:#FF8A80; --miss-l:#3F1E1C;
+  --bg:#151816; --surface:#1C201E; --fill:#272C29; --fill-hover:#313733; --raised:#454C47;
+  --text:#E8ECE9; --muted:#9CA49E; --hairline:rgb(232 236 233 / .09);
+  --accent:#2F7A55; --accent-hover:#378C62; --accent-text:#7BC9A0; --accent-soft:rgb(123 201 160 / .13); --on-accent:#FFFFFF;
+  --cover:#313733; --cover-hover:#3B423D;
+  --warn:#E6B65C; --warn-bg:rgb(230 182 92 / .15); --miss:#F0907F; --miss-bg:rgb(240 144 127 / .16);
+  --shadow-sm:0 1px 2px rgb(0 0 0 / .4), 0 0 0 .5px rgb(255 255 255 / .06);
+  --shadow-lg:0 20px 50px -12px rgb(0 0 0 / .6), 0 0 0 .5px rgb(255 255 255 / .08);
+  --scrim:rgb(0 0 0 / .5);
   color-scheme:dark;
 }

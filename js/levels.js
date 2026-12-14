@@ -55,4 +55,6 @@ export function nextBatch(u, words, step, style) {
   const k = Math.min(candidates.length, Math.max(1, Math.round(total * step / 100)));
   return pickWords(words, candidates, k, style);
 }
-export const unitLabel = u => u.type === 'section' ? `Part ${u.label}` : u.type === 'chain' ? `Parts ${u.label} together` : '';
+// Scenes mode names (SPEC 5.7): "Scene 2", "Run-through 1–2"; shortLabel is for the running order
+export const unitLabel = u => u.type === 'section' ? `Scene ${u.label}` : u.type === 'chain' ? `Run-through ${u.label}` : '';
+export const shortLabel = u => u.type === 'section' ? `Scene ${u.label}` : u.type === 'chain' ? `Run ${u.label}` : '';

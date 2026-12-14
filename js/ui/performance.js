@@ -1,4 +1,4 @@
-/* Final recital (the "performance"): every word is hidden and the user recites the whole text.
+/* Performance (was the final recital): every word is covered and the user recites the whole script.
    - Without the mic: they press Space (or Next word) to check themselves word by word, in order.
    - With the mic (SPEC 6.8): words uncover as they're said. When the user is stuck, the coach
      gives the cue (first letter), then the word. Wrong or skipped words show as missed.
@@ -10,9 +10,9 @@ import { save, data } from '../store.js';
 import { ui, curText } from '../session.js';
 import { scriptLang } from '../text.js';
 import { addXP, markPracticed } from '../game.js';
-import { $, app, esc, reducedMotion, toast, floatXP, openModal } from './common.js';
-import { sound, confetti } from './effects.js';
-import { mascot } from './mascot.js';
+import { $, app, esc, reducedMotion, toast, openModal } from './common.js';
+import { sound } from './effects.js';
+import { icon } from './icons.js';
 import { renderHome } from './library.js';
 import { renderWords, setWordState, renderPractice } from './rehearsal.js';
 import { createCoach, speechSupported } from '../voice/coach.js';
@@ -22,9 +22,9 @@ import { createCoach, speechSupported } from '../voice/coach.js';
 //   said / miss: the mic heard it right / the user got it wrong or skipped it
 const HOW_CLASS = { self: 'rv', out: 'p', prompt: 'p', said: 'said', miss: 'miss' };
 const MIC_ERRORS = {
-  'not-allowed': 'The microphone is blocked. Allow it for this site in your browser (the icon left of the address), then tap 🎙️ again.',
-  'service-not-allowed': 'The microphone is blocked. Allow it for this site in your browser (the icon left of the address), then tap 🎙️ again.',
-  'audio-capture': 'No microphone found. Plug one in, then tap 🎙️ again.',
+  'not-allowed': 'The microphone is blocked. Allow it for this site in your browser (the icon left of the address), then tap the mic button again.',
+  'service-not-allowed': 'The microphone is blocked. Allow it for this site in your browser (the icon left of the address), then tap the mic button again.',
+  'audio-capture': 'No microphone found. Plug one in, then tap the mic button again.',
   network: 'Voice needs an internet connection in this browser.',
 };
 
@@ -39,21 +39,22 @@ export function renderRecital() {
   };
   app.innerHTML = `<div class="screen recital">
     <div class="topbar">
-      <button class="icon-btn" data-close aria-label="Back to practice">✕</button>
+      <button class="icon-btn" data-close aria-label="Back to rehearsal" title="Back to rehearsal">${icon('close')}</button>
+      <p class="ptitle">${esc(t.title)}</p>
+      <span class="tag timer" data-timer title="Time">0:00</span>
       <div class="pbar" role="progressbar" aria-label="Words recited" aria-valuemin="0" aria-valuemax="100"><i></i></div>
-      <span class="chip timer" data-timer>0:00</span>
     </div>
-    <p class="ptitle">🎤 Final recital · ${esc(t.title)}</p>
-    <p class="muted" style="margin:6px 0 14px">Recite the whole text out loud.
-      ${speechSupported ? 'Turn on the 🎙️ mic and the words uncover as you say them, or press' : 'Press'}
-      <kbd>Space</kbd> or tap <b>Next word</b> to check yourself word by word. Target time ≈ ${fmtDur(N / WPM * 60000)}.</p>
+    <div class="r-head"><div><h1>Performance</h1>
+      <p class="lvl-sub">Recite the whole script from memory. Target time about ${fmtDur(N / WPM * 60000)}.</p></div></div>
+    <p class="intro">${speechSupported ? 'Turn on the mic and the words uncover as you say them, or press' : 'Press'}
+      <kbd>Space</kbd> or tap <b>Next word</b> to check yourself word by word.</p>
     <p class="voice-status" data-vstatus role="status" aria-live="polite" hidden></p>
-    <div class="card textcard" id="txt"></div>
+    <div class="textcard" id="txt"></div>
   </div>
   <div class="actionbar"><div class="inner">
-    <button class="btn ghost" data-restart aria-label="Restart recital">↺<span class="hide-sm">&nbsp;Restart</span></button>
-    ${speechSupported ? '<button class="icon-btn mic" data-mic aria-pressed="false" aria-label="Microphone" title="Microphone (M)">🎙️</button>' : ''}
-    <button class="btn lg blue grow" data-nextword>Next word</button>
+    <button class="btn secondary" data-restart aria-label="Start the performance again" title="Start again">${icon('restart')}<span class="hide-sm">Restart</span></button>
+    <button class="btn lg grow" data-nextword>Next word</button>
+    ${speechSupported ? `<button class="icon-btn filled mic" data-mic aria-pressed="false" aria-label="Microphone" title="Microphone (M)">${icon('mic', 22)}</button>` : ''}
   </div></div>`;
   const txt = $('#txt');
   renderWords(txt, 0, N);
@@ -119,8 +120,8 @@ function reveal(i, how) {
   el.classList.remove('h', 'cur', 'hint'); el.removeAttribute('tabindex'); el.removeAttribute('role'); el.removeAttribute('aria-label');
   el.classList.add(HOW_CLASS[how]);
   if (!reducedMotion.matches) { el.classList.remove('popping'); void el.offsetWidth; el.classList.add('popping'); }
-  if (how === 'self') sound('hint');
-  else if (how === 'out' || how === 'prompt') sound('pop');
+  if (how === 'self') sound('cue');
+  else if (how === 'out' || how === 'prompt') sound('prompt');
   const pct = r.revealed.size / ui.words.length * 100;
   $('.pbar > i').style.width = pct + '%';
   $('.pbar').setAttribute('aria-valuenow', String(Math.round(pct)));
@@ -155,7 +156,7 @@ function giveCue(i) {
   if (r.aid.has(i) || r.revealed.has(i)) return;
   r.aid.set(i, 'cue');
   setWordState(ui.els[i], true, false, true);
-  sound('hint');
+  sound('cue');
 }
 function givePrompt(i) {
   ui.recital.aid.set(i, 'prompt');
@@ -183,10 +184,10 @@ export function toggleMic() {
 // First use: say what happens and where the audio goes (SPEC 6.13), before the browser asks for the mic
 function showVoiceNotice() {
   openModal({
-    html: `<div class="center">${mascot('happy', 84)}<h2>Recite with your voice</h2></div>
+    html: `<div class="center"><div class="mark">${icon('mic', 26)}</div><h2>Recite with your voice</h2></div>
       <p>Turn on the mic and recite: the words you say uncover themselves. If you get stuck, you get the first letter, then the word.</p>
       <p class="muted">To turn your voice into text, your browser sends the audio to its speech service (Google in Chrome, Microsoft in Edge, Apple in Safari). Memorizer itself never records or keeps any audio.</p>
-      <div class="acts"><button class="btn lg" data-ok data-autofocus>🎙️ Turn on the mic</button><button class="btn ghost" data-no>Not now</button></div>`,
+      <div class="acts"><button class="btn lg" data-ok data-autofocus>Turn on the mic</button><button class="btn plain" data-no>Not now</button></div>`,
     onMount(el, m) {
       $('[data-ok]', el).onclick = () => { m.close(); data.prefs.voice.noticeSeen = true; startMic(true); };
       $('[data-no]', el).onclick = () => m.close();
@@ -220,7 +221,7 @@ function startMic(byUser) {
         const refused = code === 'not-allowed' || code === 'service-not-allowed';
         if (refused) { data.prefs.voice.enabled = false; save(); }
         // Started on its own (not by a tap) and refused: some browsers want a tap first
-        if (refused && r.autoStart) return toast('Tap 🎙️ to turn on the mic.', 4000);
+        if (refused && r.autoStart) return toast('Tap the mic button to turn on the mic.', 4000);
         toast(MIC_ERRORS[code] || (code === 'language-not-supported'
           ? `This browser can't recognize ${LANGS[r.lang]}. Try Chrome or Edge.` : 'The microphone stopped.'), 6000);
       },
@@ -238,8 +239,10 @@ function micState(state, reason) {
   if (btn) { btn.setAttribute('aria-pressed', String(on)); btn.classList.toggle('on', on); }
   if (!line) return;
   line.hidden = false;
-  line.textContent = state === 'starting' ? 'Starting the mic…'
-    : state === 'listening' ? `🎙️ Listening… (${LANGS[r.lang]})`
+  line.classList.toggle('on', state === 'listening');
+  // While listening, a small animated level meter sits before the text
+  line.innerHTML = state === 'listening' ? `<span class="level" aria-hidden="true"><i></i><i></i><i></i></span>Listening (${LANGS[r.lang]})`
+    : state === 'starting' ? 'Starting the mic…'
     : state === 'reconnecting' ? 'Reconnecting…'
     : reason === 'silence' ? 'Mic off after 2 minutes of silence'
     : reason === 'hidden' ? 'Mic off (you left the page)' : 'Mic off';
@@ -259,18 +262,21 @@ async function finishRecital() {
   const voice = results && voiceReport(results, r);
   if (voice) showFinalStyles(voice.status);
 
-  const verdict = ratio < .85 ? 'A bit faster than the target. Breathe and slow down on stage!'
-    : ratio > 1.25 ? 'Slower than the target. A few more rounds will make it flow.' : 'Right on target! 🎯';
+  const verdict = ratio < .85 ? 'A bit faster than the target. Breathe and slow down on stage.'
+    : ratio > 1.25 ? 'Slower than the target. A few more rehearsals will make it flow.' : 'Right on target.';
   addXP(XP.recital); markPracticed(); save();
-  confetti(); sound('fanfare'); floatXP(XP.recital);
-  const good = voice ? voice.recall >= .95 : !r.outOfOrder;
+  sound('curtain');
   openModal({
-    html: `<div class="center">${mascot(good ? 'cheer' : 'happy', 100, 'hop')}<h2>Recital complete!</h2>
-        <p class="muted">Your time: <b>${fmtDur(took)}</b> · target ≈ ${fmtDur(target)}</p>
-        <p>${verdict}</p>
-        ${voice ? voiceHTML(voice) : `<p class="muted">${r.outOfOrder ? `👀 ${r.outOfOrder} word${r.outOfOrder === 1 ? '' : 's'} checked out of order` : 'Every word in order. Flawless!'}</p>`}
-        <p class="muted">+${XP.recital} XP</p></div>
-      <div class="acts"><button class="btn lg blue" data-again>↺ Recite again</button><button class="btn lg" data-home>Back to library</button></div>`,
+    html: `<div class="center"><div class="mark">${icon('check', 28)}</div><h2>Performance complete</h2>
+        <p class="muted">${verdict}</p></div>
+      <div class="group vreport">
+        <div class="item"><span>Your time</span><b>${fmtDur(took)}</b></div>
+        <div class="item"><span>Target time</span><b>about ${fmtDur(target)}</b></div>
+        ${voice ? voiceRows(voice) : `<div class="item"><span>Checked out of order</span><b>${r.outOfOrder ? `${r.outOfOrder} word${r.outOfOrder === 1 ? '' : 's'}` : 'none'}</b></div>`}
+        <div class="item"><span>Applause</span><b style="color:var(--accent-text)">+${XP.recital}</b></div>
+      </div>
+      ${voice ? trickyHTML(voice) : ''}
+      <div class="acts"><button class="btn lg" data-again>Perform again</button><button class="btn secondary" data-home>Back to library</button></div>`,
     focusDialog: true,
     onMount(el, m) {
       $('[data-again]', el).onclick = () => { m.close(); renderRecital(); };
@@ -323,12 +329,14 @@ function voiceReport(results, r) {
   const recalled = said + cue / 2;
   return { status, read, recalled, recall: recalled / read, notRead: ui.words.length - read, tricky: chips };
 }
-function voiceHTML(v) {
-  return `<div class="vreport">
-    <p><b>${fmtNum(v.recalled)} / ${v.read}</b> words recalled${v.notRead ? ` <span class="muted">· ${v.notRead} not heard</span>` : ''}</p>
-    ${v.tricky.length ? `<p class="muted small">Tricky words</p><div class="tricky">${v.tricky.map(w => `<span>${esc(w)}</span>`).join('')}</div>`
-      : '<p class="muted">No tricky words!</p>'}
-  </div>`;
+// The voice part of the results: rows in the results list, then the tricky words as tags
+function voiceRows(v) {
+  return `<div class="item"><span>Words recalled</span><b>${fmtNum(v.recalled)} of ${v.read}</b></div>
+    ${v.notRead ? `<div class="item"><span>Not heard</span><b>${v.notRead}</b></div>` : ''}`;
+}
+function trickyHTML(v) {
+  return v.tricky.length ? `<p class="q">Tricky words</p><div class="tricky">${v.tricky.map(w => `<span class="tag red">${esc(w)}</span>`).join('')}</div>`
+    : '<p class="tip">No tricky words.</p>';
 }
 // Make the script match the report: the final alignment can correct what was shown live
 function showFinalStyles(status) {

@@ -4,7 +4,7 @@
 >
 > 1. **Voice practice.** The user can turn on the microphone while reading aloud. The app follows along, uncovers the words they say correctly, prompts them when they're stuck, and remembers where they struggle.
 > 2. **A real web app.** The single file becomes a small static website (several files, no server), hosted for free on GitHub Pages and installable on phone and laptop.
-> 3. **Its own identity.** The Duolingo-inspired look is replaced by an original "rehearsal room" style, built around what the app is for: rehearsing a talk.
+> 3. **Its own identity.** The Duolingo-inspired look is replaced by a calm, plain style in the spirit of Apple and Notion, with a quiet green accent (section 8).
 >
 > **Who it's for (unchanged):** people who have to learn by heart a text they did not write themselves, typically an AI-generated script for an oral presentation. Because the words aren't their own, they don't stick naturally, so the app has to make repetition easy, motivating and fun.
 
@@ -18,7 +18,7 @@
 | Checking answers | Honour system only | Voice checks covered words; the user still has the final say |
 | Delivery | One `index.html`, opened by double-click | Static web app in several files, served over HTTPS (section 2) |
 | Hosting | None | GitHub Pages, installable as a PWA (section 7) |
-| Look | Duolingo-inspired | Original "rehearsal room" identity (section 8) |
+| Look | Duolingo-inspired | Calm and plain, green accent (section 8) |
 | Vocabulary | Levels, peeks, hearts, XP | Rehearsals, prompts, applause (section 3) |
 | Struggle tracking | Peek counter per level | Per-word struggle memory, Director's notes, "Weak spots first" (6.9) |
 | Language | Implicit (EN/FR stop words) | Per-script language setting, English or French (6.10) |
@@ -30,7 +30,7 @@
 
 1. The user pastes the script to learn.
 2. **Read-through:** they read it out loud in full.
-3. They click **Next rehearsal**. A batch of random words gets covered with tape.
+3. They click **Next rehearsal**. A batch of random words gets covered.
 4. They read the script out loud again, recalling the covered words from memory. They can tap a covered word to get a **cue** (its first letter) or a **prompt** (the whole word).
    - **With the mic on**, the app follows along: covered words they say correctly uncover themselves, and when they're stuck the cue and then the prompt come on their own. At the end, a short report shows what went well and what didn't.
 5. They repeat until every word is covered, then give the **Performance**: the whole script from memory.
@@ -51,8 +51,8 @@ Principles:
 - **ES modules** (`<script type="module">`), split by responsibility (2.2). Readable and **commented**: the author is a student learning to run software projects with Claude Code and will read the code.
 - **Logic separate from the page.** Text processing, rehearsal logic, word matching and struggle stats are plain functions with no DOM access, so they can be unit tested (2.4).
 - **Served over HTTP(S), never opened by double-click.** ES modules don't load from `file://`, and browsers only allow the microphone on secure pages (HTTPS, or `localhost` during development).
-- **No external requests at runtime** apart from the browser's own speech service. Fonts are self-hosted (8.4).
-- **Images:** the mascot, icons and illustrations stay inline SVG. The only image files allowed are the app-install icons (PNG), generated once from the mascot SVG.
+- **No external requests at runtime** apart from the browser's own speech service. The app uses the device's own fonts (8.4).
+- **Images:** icons stay inline SVG. The only image files allowed are the app-install icons (PNG), generated from `tools/icon.html` (8.8).
 - **Sound:** synthesized with the Web Audio API, no audio files.
 - **Persistence:** `localStorage`, every read and write wrapped in try/catch (7.3).
 - **Browsers:** current Chrome, Edge, Firefox and Safari, on desktop and phone. Voice targets **Chrome and Edge on desktop** first; Safari and Android Chrome are best effort; Firefox has no voice (6.12).
@@ -68,7 +68,6 @@ css/
   tokens.css              colors, fonts, sizes for light and dark themes
   components.css          buttons, cards, chips, sheets, modals, covered words
   screens.css             library, editor, rehearsal, performance, curtain call
-fonts/                    self-hosted .woff2 files + their licence
 icons/                    app-install icons
 js/
   main.js                 boot, keyboard shortcuts, practice timer
@@ -90,7 +89,7 @@ js/
     common.js             DOM shortcuts, toasts, theme, modals
     controls.js           slider, segmented buttons, toggles
     effects.js            sounds, celebrations
-    mascot.js             Memo's SVG
+    icons.js              line icons (inline SVG)
     library.js  editor.js  rehearsal.js  performance.js  curtain.js
 tests/
   index.html              open in the browser: runs all unit tests, shows pass/fail
@@ -99,7 +98,7 @@ tests/
 tools/                    development helpers, e.g. icon.html to make the install icons
 ```
 
-The exact split can change while building, but keep: logic modules with no DOM, one module per screen, and the voice code in its own folder. (M1 created everything above except `fonts/`, `stats.js` and `voice/`; M2 added `voice/`.)
+The exact split can change while building, but keep: logic modules with no DOM, one module per screen, and the voice code in its own folder. (M1 created everything above except `stats.js`, `icons.js` and `voice/`; M2 added `voice/`; M3 added `icons.js` and removed the mascot.)
 
 ### 2.3 Running it locally
 
@@ -122,7 +121,7 @@ Internal code names may stay as in v2 (`level`, `peeked`, `xp`, …) to keep the
 | The text to learn | Text | Script |
 | Level 0, nothing hidden | Level 0 | Read-through |
 | Level n | Level n | Rehearsal n |
-| Hidden word | Hidden word (pill) | Covered word (tape) |
+| Hidden word | Hidden word (pill) | Covered word (bar) |
 | First-letter hint | Hint | Cue |
 | Full reveal | Peek | Prompt |
 | Challenge mode lives | 3 hearts | 3 prompts per rehearsal |
@@ -138,7 +137,7 @@ Internal code names may stay as in v2 (`level`, `peeked`, `xp`, …) to keep the
 Definitions kept from v2:
 
 - **Word (token):** a whitespace-separated chunk of the script. Line breaks and paragraph breaks are preserved visually.
-- **Punctuation:** leading and trailing punctuation stays visible when a word is covered; only the word's core is covered (`"Hello,"` becomes `"[tape],"`). Apostrophes and hyphens inside a word (`don't`, `well-known`) belong to the word.
+- **Punctuation:** leading and trailing punctuation stays visible when a word is covered; only the word's core is covered (`"Hello,"` becomes `"[bar],"`). Apostrophes and hyphens inside a word (`don't`, `well-known`) belong to the word.
 - **Unit:** what is being practiced right now: the whole script, one scene, or a run-through.
 - **N:** number of words in the current unit.
 - **Covered set:** words covered at the current rehearsal. Cumulative: once covered, a word stays covered at all later rehearsals.
@@ -158,10 +157,9 @@ Transitions between screens slide or fade (~250ms), disabled under reduced motio
 
 ### 4.1 Library (home)
 
-- Header: Memo the mascot (8.8), the rehearsal streak and the applause total.
-- **New script** button (primary).
+- Header: the large title "Scripts", the **New script** button, the rehearsal streak and the applause total, and the theme button.
 - Script cards: title, word count, language tag (EN / FR), progress ring, **Show-ready** badge, last rehearsed date, and "**3 weak spots**" when the script has any (6.9). Cards can be opened, renamed and deleted (with confirmation).
-- Empty state: Memo with "Paste your first script and let's rehearse!", plus "Coming from the old version? Import your backup." (7.3).
+- Empty state: "Paste your first script to start rehearsing.", a sample script to try, plus "Coming from the old version? Import your backup." (7.3).
 - Export / Import backup buttons.
 
 ### 4.2 Editor
@@ -193,7 +191,7 @@ See 5.8 and 6.8.
 
 ### 4.6 Curtain call (mastery)
 
-When every word is covered and the user completes that last rehearsal: Memo bowing, the curtain animation (8.7), total time, number of rehearsals, total prompts, applause earned, and buttons "Back to library", "Rehearse again" and "Give the performance".
+When every word is covered and the user completes that last rehearsal: a green check, "You know it by heart", total time, number of rehearsals, total prompts, applause earned, and buttons "Back to library", "Rehearse again" and "Give the performance".
 
 ---
 
@@ -242,7 +240,7 @@ A rating is **suggested**: from the voice report when the mic was used (6.7), ot
 
 - Off by default, toggled per session.
 - Each rehearsal starts with **3 prompts**. Each prompt (tapped or given by the coach) uses one; cues are free.
-- At zero, a friendly modal with Memo looking sheepish: "The prompter needs a break! Repeat this rehearsal or go back one?"
+- At zero, a friendly sheet: "Out of prompts. Repeat this rehearsal, go back one, or keep going?"
 - Purely motivational: never deletes progress.
 
 ### 5.6 Previous rehearsal
@@ -256,7 +254,7 @@ A rating is **suggested**: from the voice report when the mic was used (6.7), ot
 - When on, the script is split into **scenes** by blank lines; scenes shorter than ~25 words are merged with the next one.
 - Units in order: Scene 1, Scene 2, Run-through 1–2, Scene 3, Run-through 1–3, … ending with the whole script.
 - Each unit has its own rehearsal number and covered set; N is the unit's word count.
-- The **running order** shows the units as a row of index-card tabs ("Sc 1 ✓", "Sc 2", "Run 1–2"…): locked, current or done. It scrolls horizontally on phones. Tap any unlocked tab to jump to it.
+- The **running order** shows the units as a segmented control ("Scene 1 ✓", "Scene 2", "Run 1–2"…): locked, current or done. It scrolls horizontally on phones. Tap any unlocked tab to jump to it.
 
 ### 5.8 Performance (was final recital)
 
@@ -376,11 +374,11 @@ Unit tests must cover: a perfect reading; a skipped word; a skipped sentence; a 
 
 ### 6.6 Rehearsal screen with voice
 
-- **Mic button** in the action bar (shortcut `M`). States: off, listening (Memo's ears perk up, 8.8, plus a pulsing ring), reconnecting, and unavailable (button hidden). `aria-pressed` follows the state.
+- **Mic button** in the action bar (shortcut `M`). States: off, listening (green, with a soft pulsing ring and a small level meter, 8.7), reconnecting, and unavailable (button hidden). `aria-pressed` follows the state.
 - **First use:** a one-time sheet explaining what happens and where the audio goes (6.13), then the browser's microphone permission prompt.
-- **Follow-along cursor:** a soft underline under the next expected word; the script scrolls to keep it in view (no smooth scrolling under reduced motion). Can be turned off.
+- **Follow-along cursor:** a green text caret before the next expected word; the script scrolls to keep it in view (no smooth scrolling under reduced motion). Can be turned off.
 - Visible words get no special style when said, to keep the script calm to read.
-- **Covered word said** → the tape peels off and the word shows in the **said** style (8.6). It doesn't count as a prompt.
+- **Covered word said** → the bar fades and the word shows in the **said** style (8.6). It doesn't count as a prompt.
 - **Stuck on a covered word** (no new word heard for `STALL_MS`, 3 s by default) → the coach gives the **cue** (if cues are on); after another `STALL_MS`, the **prompt**. They count exactly like tapped ones (0.5 and 1; in challenge mode the prompt uses one of the 3). Setting: off, 2 s, 3 s, 5 s.
 - **Covered word wrong or skipped** → once the cursor has moved past it, the word is revealed in the **missed** style, so the user sees right away what they got wrong. It is covered again at the next rehearsal.
 - Tapping covered words still works with the mic on.
@@ -498,57 +496,55 @@ stats = { "<word index>": [score, timesTested] }
 
 ---
 
-## 8. Visual identity: the rehearsal room
+## 8. Visual identity: quiet and focused
 
 ### 8.1 Concept
 
-The user is preparing to speak in front of people. The app is their **rehearsal room**: the script on paper, masking tape over the lines they're learning, a prompter in the wings, highlighter notes from the director, a spotlight for the big moment. Playful and warm, but its own thing: it should not remind anyone of a language-learning app.
+Calm and plain, in the spirit of Apple's and Notion's apps: lots of white space, the device's own fonts, thin dividers, soft fills instead of outlines, and one accent color, a quiet green. The script is the star: it reads like a clean page of text. The theatre words of section 3 stay as the app's voice, but the look itself is not themed: no mascot, no props, no cartoon effects.
 
-Use the frontend-design skill when building it.
+(History: a first "rehearsal room" draft, with masking tape, ticket stubs, hard shadows and Memo the elephant, was judged too cartoony. The second draft, described here, was approved; see 8.10.)
 
-### 8.2 What must go (v2 leftovers)
+### 8.2 What must go
 
-- Duolingo-like colors: a bright green primary, sky blue `#1CB0F6`, red `#FF4B4B`, yellow `#FFC800`, on white with `#E5E5E5` borders.
-- Nunito, and uppercase, letter-spaced button labels.
-- 3D buttons with a thick darker bottom edge that press down.
-- Grey rounded pills for hidden words.
-- Hearts, the flame streak, circular lesson-path nodes, and a round mascot with big cartoon eyes.
+- v2 leftovers: the Duolingo-like colors (bright green, sky blue `#1CB0F6`, red `#FF4B4B`, yellow `#FFC800`, on white with `#E5E5E5` borders), Nunito, uppercase letter-spaced button labels, 3D buttons with a thick bottom edge, grey pills with a bottom shadow for hidden words, hearts, the flame streak, circular lesson-path nodes.
+- Memo the elephant everywhere (mascot, speech bubbles, the elephant app icon), confetti, floating "+XP", and emoji used as icons on buttons.
 
 ### 8.3 Palette
 
-Starting values, all as CSS custom properties in `css/tokens.css`; adjust to pass WCAG AA for text. Two themes, following `prefers-color-scheme`, with a manual toggle (auto / light / dark) as in v2.
+All colors are CSS custom properties in `css/tokens.css`. Two themes, following `prefers-color-scheme`, with a manual choice (auto / light / dark). Every text pair passes WCAG AA (4.5:1).
 
-| Token | Role | Light ("rehearsal room by day") | Dark ("stage at night") |
+| Token | Role | Light | Dark |
 |---|---|---|---|
-| `--wall` | App background | `#F3ECDF` | `#17121E` |
-| `--paper` | Cards, the script | `#FFFCF5` | `#231B2D` |
-| `--text` | Text | `#2A2238` | `#F3ECDD` |
-| `--muted` | Secondary text | `#6E6478` | `#A99FB5` |
-| `--line` | Outlines | `#2A2238` | `#5B4B70` |
-| `--shadow` | Hard offset shadows | `#2A2238` | `#07050A` |
-| `--spotlight` | Primary actions, progress (with `--text`-colored label) | `#F6B93B` | `#F6B93B` |
-| `--plum` | Brand, secondary actions, links | `#5A3A7E` | `#B79CDB` |
-| `--teal` | "Said correctly" | `#17786F` | `#5ECFC2` |
-| `--curtain` | Danger, out of prompts | `#B8323F` | `#E5606C` |
-| `--tape` | Covered words | `#E6DBC2` | `#4A4033` |
-| `--hl-yellow` | Cue, hesitation highlighter | `#FFE066` at 60% | `#FFE066` at 30% |
-| `--hl-pink` | Prompted, missed highlighter | `#FF7AB8` at 45% | `#FF7AB8` at 30% |
+| `--bg` | App background (a faint green-grey) | `#F7F8F7` | `#151816` |
+| `--surface` | Script page, lists, sheets | `#FFFFFF` | `#1C201E` |
+| `--fill` | Secondary buttons, segmented control, tracks | `#EFF1EF` | `#272C29` |
+| `--text` | Text | `#1C201E` | `#E8ECE9` |
+| `--muted` | Secondary text | `#68706A` | `#9CA49E` |
+| `--hairline` | Dividers, field borders | text at 10% | text at 9% |
+| `--accent` | Primary button fill, finished ring | `#2F7A55` | `#2F7A55` |
+| `--accent-text` | Green as text or line: progress, said words, caret, links | `#2F7A55` | `#7BC9A0` |
+| `--accent-soft` | Soft green background (tags, mic on) | `#E6F1EA` | green at 13% |
+| `--cover` | Covered word | `#E1E6E2` | `#313733` |
+| `--warn` / `--warn-bg` | Prompted | `#8A5A00` / `#FBF0D9` | `#E6B65C` / yellow at 15% |
+| `--miss` / `--miss-bg` | Missed, danger | `#B83A2E` / `#FCE9E6` | `#F0907F` / red at 16% |
+
+Green is used sparingly: the primary button, the progress line, said words, the caret, the mic when it's on, and "Show-ready". Everything else is white and grey.
 
 ### 8.4 Typography
 
-- **Headings, badges, big numbers:** Fraunces, a warm serif with character (weights 600–800).
-- **Script and interface:** Atkinson Hyperlegible Next, designed for maximum legibility, which matters when reading aloud.
-- Script text: 22–24px, line height ~1.8, at most ~65–70 characters per line, medium weight.
-- Buttons in sentence case, no uppercase or wide letter spacing.
-- Both fonts are free (SIL Open Font License): self-host the `.woff2` files in `fonts/` with their licence, falling back to `Georgia, serif` and `system-ui, sans-serif`.
+- **Interface:** the device's own font, so the app feels native: San Francisco on Apple devices, Segoe UI on Windows, Roboto on Android (`-apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, system-ui, sans-serif`). Large screen titles are bold with slightly tight letter spacing; buttons and labels are in sentence case.
+- **Script:** the device's reading serif (`ui-serif, Charter, "Iowan Old Style", "Sitka Text", Georgia, "Noto Serif", serif`): New York or Charter on Apple, Sitka or Georgia on Windows. 21–23px, line height about 1.75, at most about 70 characters per line. The editor's text area uses it too.
+- **No font files:** nothing to download or host, and it works offline. (The author chose this over bundling Literata.)
 
-### 8.5 Buttons, cards and controls
+### 8.5 Buttons, lists and controls
 
-- **Buttons:** flat fill, 2px `--line` outline, a **hard offset shadow** (`3px 3px 0 var(--shadow)`), corners ~10px. On press, the button slides into its shadow (`translate(3px, 3px)`, no shadow), like a printed poster pressed flat. Primary = spotlight, secondary = paper, danger = curtain. Disabled: flat, muted, no shadow.
-- **Cards:** paper on the wall color, 2px outline, ~14px corners, the same small hard shadow. The script card can have a subtle ruled-paper look or a margin line (CSS only).
-- **Badges and chips** look like **ticket stubs** (notched sides, made with a CSS mask): rehearsal badge, applause, streak.
-- **Progress bar:** outlined track, spotlight fill, with a light sweep when it grows.
-- **Running order:** a row of index-card tabs (5.7), not circles.
+- **Buttons:** 44px tall, 10px corners, no outline and no shadow. Primary: green fill, white label. Secondary: grey fill. Danger: red label on the grey fill. Text buttons: green label, no fill. Pressed: scales down slightly. Disabled: 40% opacity.
+- **Grouped lists** (library, settings, editor, results): one white rounded block, rows separated by thin lines inset from the left, as in Apple's Settings.
+- **Tags:** small labels on a soft background with no outline, as in Notion: language (EN / FR), "Show-ready" (green), "3 weak spots" (red), prompts used, clean run, prompts left.
+- **Progress:** a 3px green line under the top bar.
+- **Running order:** a segmented control (grey track, white selected segment) that scrolls sideways on phones. Done units have a green check; locked ones a lock and lower opacity.
+- **Sheets:** modals are white sheets, from the bottom on phones, with a soft shadow.
+- **Icons:** simple line icons drawn in inline SVG with a 2px stroke (`js/ui/icons.js`). No emoji on buttons.
 - Touch targets of at least 44px.
 
 ### 8.6 Words in the script
@@ -557,40 +553,37 @@ Every state must differ by more than color (section 9):
 
 | State | Look |
 |---|---|
-| Covered | A strip of masking tape: `--tape` fill, zig-zag cut ends (clip-path), about the width of the word, tilted by a tiny angle fixed per word (between −0.8° and 0.8°) |
-| Covered, hover or focus | One end lifts a little (more tilt, small shadow), pointer cursor |
-| Newly covered | A short "slap" as the tape lands, staggered across the script |
-| Cue | The first letter written on the tape in Fraunces italic (`p…`) |
-| Prompted | Tape peels off; word on a pink highlighter swipe with a dotted underline |
-| Said (voice) | Tape peels off; word in teal with a thin solid underline |
-| Missed (voice) | Word on a pink highlighter swipe with a wavy underline |
-| Follow-along cursor | A soft spotlight-colored underline under the next expected word |
-| Director's notes | Highlighter swipes behind words, from light yellow to pink by struggle score |
+| Covered | A soft grey rounded bar, the width of the word |
+| Covered, hover or focus | The bar darkens; focus ring |
+| Newly covered | The bars grow in from the left, one after another |
+| Cue | The first letter shows on the bar, in grey |
+| Prompted | Revealed on a pale yellow background, with a dotted underline |
+| Checked in the performance (Space) | Revealed, with a faint grey underline |
+| Said (voice) | Green, with a thin underline |
+| Missed (voice) | Pale red background, wavy red underline |
+| Follow-along cursor | A blinking green text caret just before the word to say next |
+| Director's notes | A pale background from yellow to red by struggle score |
 
-### 8.7 Animations
+### 8.7 Motion
 
-All short (150–400ms), springy, and **disabled under `prefers-reduced-motion`**. No animation library.
+Short (150–300ms), smoothly eased, never bouncy, and **disabled under `prefers-reduced-motion`**. No animation library.
 
-- Tape slaps on when words get covered (staggered) and peels off when they're uncovered.
-- Buttons press into their shadow; the rehearsal badge bounces when the number changes; the progress bar sweeps when it grows.
-- "+15 👏" floats up and fades.
-- Rehearsal complete: a spotlight sweeps across Memo.
-- Curtain call: red curtains close, then open on the results, with light applause particles (CSS or a small canvas).
-- Screen transitions: slide or fade.
+- Bars grow in when words get covered, and fade when words are uncovered.
+- Screens fade in; the progress line grows; buttons press in slightly.
+- Mic on: a soft pulsing ring around the button and a small level meter next to "Listening".
+- No confetti and no floating points: the applause earned shows in the completion sheet (and as a quiet note after a read-through).
 
-### 8.8 Mascot: Memo the elephant
+### 8.8 App icon
 
-- Keep **Memo**, the elephant ("an elephant never forgets"), but **redraw** it in a **paper-cutout style**: flat shapes, a visible outline, a slight offset "paper" shadow, small dot eyes (no big round cartoon eyes), a plum-grey body and pink inner ears. It holds a rolled-up script in its trunk.
-- Expressions: happy, cheering (trunk up), oops (ears down), bowing (curtain call), and **listening**: ears spread wide and moving gently while the mic hears sound. A small listening Memo sits next to the mic button while voice is on, so it doubles as the "mic is on" indicator.
-- Lines rotate at random: "Break a leg!", "From the top!", "Read it out loud: I'm all ears.", "Forgot a line? The prompter's here.", "Opening night is getting close!"
+A green rounded square with three white lines of text, one word covered by a pale green bar. Drawn by `tools/icon.html`; the PNG files in `icons/` are screenshots of it (see `tools/README.md`).
 
 ### 8.9 Sound
 
-Off by default, all synthesized: tape peel (a short, soft noise swish), cue (a light tick), rehearsal complete (a warm two-note chord), out of prompts (a low blip), curtain call (short applause made of filtered noise bursts).
+Off by default, synthesized, soft sine tones: cue (a light tick), prompt (a soft tick), rehearsal complete (a two-note chord), out of prompts (a low note), curtain call (three rising notes).
 
 ### 8.10 Mockup first
 
-Before restyling the app, build a **static mockup** (one HTML page) of the library and the rehearsal screen, in light and dark, showing covered words in every state from 8.6. The author approves or adjusts it, then it gets applied to the app.
+Done. `mockup/index.html` (second draft) was approved by the author on 2026-12-14 and stays in the repository as the reference for the look. It is not part of the app.
 
 ---
 
@@ -683,7 +676,7 @@ The author is learning to run software projects with Claude Code, so:
 2. **Build in milestones** and pause after each one so the author can test in the browser:
    - **M1: Web app foundation.** First split `index.html` into the modules of 2.2 as a **pure refactor**: same behaviour and same look as v2, checked before going further (keep the v2 font link until M3). Then: local server and `.claude/launch.json`, the `memorizer.v3` storage key with migration and v2 import, the PWA (manifest, service worker, icons), and GitHub Pages. Done when the v2 app runs identically at the GitHub Pages address, installs, and works offline.
    - **M2: Voice spike in the performance.** Engine, matcher, follower, final alignment, the tests page, the per-script language setting, and voice in the performance only (5.8 makes it reachable from the gear). The author tries it on their real scripts in English and French, and the constants (6.3–6.7) get tuned from that.
-   - **M3: New identity.** Mockup (8.10), the author's approval, then tokens, self-hosted fonts, components, word states, running order, Memo's redraw, the new vocabulary, animations and sounds.
+   - **M3: New identity.** Mockup (8.10), the author's approval (second draft), then tokens, components, word states, running order, removing Memo with a new app icon, the new vocabulary, animations and sounds.
    - **M4: Voice in rehearsals.** Mic button, first-use sheet, follow-along cursor, auto-uncovering, stuck → cue → prompt, missed style, voice report and suggested rating, voice settings, errors and fallbacks.
    - **M5: Struggle memory.** Scores, Director's notes, "Weak spots first", weak spots on library cards, reset on edit, export/import.
    - **M6: Polish.** Accessibility, voice on Safari (iPhone) and Chrome (Android), performance with a 3,000-word script and the mic on, then go through section 11 and report what passes.

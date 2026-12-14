@@ -1,40 +1,40 @@
-/* Mastery screen, shown when a text is fully learned. */
+/* Curtain call: shown when the whole script is covered and the last rehearsal is done. */
 
 import { fmtNum, fmtDur } from '../helpers.js';
 import { save, data } from '../store.js';
 import { ui, curText } from '../session.js';
 import { buildProgress } from '../levels.js';
-import { $, app, esc, floatXP } from './common.js';
-import { sound, confetti } from './effects.js';
-import { mascot } from './mascot.js';
+import { $, app, esc } from './common.js';
+import { sound } from './effects.js';
+import { icon } from './icons.js';
 import { renderHome } from './library.js';
 import { renderPractice } from './rehearsal.js';
 import { renderRecital } from './performance.js';
 
+// gainedNow: the applause of this last rehearsal (already counted in p.xpEarned)
 export function renderMastery(gainedNow) {
   const t = curText(), p = t.progress;
   ui.screen = 'mastery';
   data.session = { screen: 'home' }; save();
   app.innerHTML = `<div class="screen mastery">
-    ${mascot('cheer', 150, 'hop')}
-    <h1>Text mastered!</h1>
-    <p class="lead">You can now recite “${esc(t.title)}” from memory.</p>
-    <div class="statgrid">
-      <div class="sbox gold" style="--c:var(--gold)"><div class="h">XP earned</div><div class="v">⚡ ${p.xpEarned}</div></div>
-      <div class="sbox" style="--c:var(--blue)"><div class="h">Time</div><div class="v">⏱ ${fmtDur(p.timeSpent)}</div></div>
-      <div class="sbox" style="--c:var(--green)"><div class="h">Levels</div><div class="v">🧩 ${p.levelsDone}</div></div>
-      <div class="sbox" style="--c:var(--orange)"><div class="h">Peeks</div><div class="v">👀 ${fmtNum(p.totalPeeks)}</div></div>
+    <div class="mark">${icon('check', 34)}</div>
+    <h1>Show-ready</h1>
+    <p class="lead">You know “${esc(t.title)}” by heart.</p>
+    <div class="group statlist">
+      <div class="item"><span>Applause earned</span><b style="color:var(--accent-text)">${p.xpEarned}</b></div>
+      <div class="item"><span>Time rehearsing</span><b>${fmtDur(p.timeSpent)}</b></div>
+      <div class="item"><span>Rehearsals</span><b>${p.levelsDone}</b></div>
+      <div class="item"><span>Prompts</span><b>${fmtNum(p.totalPeeks)}</b></div>
     </div>
     <div class="acts">
-      <button class="btn lg blue" data-recital>🎤 Final recital</button>
-      <button class="btn lg ghost" data-again>↻ Practice again</button>
-      <button class="btn lg" data-home data-autofocus>Back to library</button>
+      <button class="btn lg" data-recital>${icon('performance')}Give the performance</button>
+      <button class="btn secondary" data-again>Rehearse again</button>
+      <button class="btn plain" data-home>Back to library</button>
     </div>
   </div>`;
-  floatXP(gainedNow);
-  confetti(); sound('fanfare');
+  sound('curtain');
   $('[data-home]').onclick = () => renderHome();
   $('[data-recital]').onclick = () => renderRecital();
   $('[data-again]').onclick = () => { t.progress = buildProgress(t, ui.words, p); save(); ui.combo = 0; renderPractice(); };
-  $('[data-home]').focus();
+  $('[data-recital]').focus();
 }

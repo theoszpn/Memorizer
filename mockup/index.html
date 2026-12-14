@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gap Memorizer, new look (mockup)</title>
+  <!-- For the mockup only: the app will host the script font itself (SPEC 8.4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400..700&family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700&display=swap">
+  <link rel="stylesheet" href="look.css">
+  <link rel="stylesheet" href="screens.css">
+  <link rel="stylesheet" href="page.css">
+</head>
+<body data-width="phone" data-font="serif">
+<main class="page">
+  <header>
+    <h1>Gap Memorizer, new look</h1>
+    <p>Second draft: plain and calm, with green as the only accent. Each screen is shown in light and dark.</p>
+    <p>Try it: click a covered word once for its first letter and again to reveal it, and turn the mic off and on.</p>
+    <div class="controls">
+      <button type="button" data-replay>Replay</button>
+      <div class="seg" role="group" aria-label="Screen width">
+        <button type="button" data-opt="width:phone" aria-pressed="true">Phone</button>
+        <button type="button" data-opt="width:wide" aria-pressed="false">Wide</button>
+      </div>
+      <div class="seg" role="group" aria-label="Script font">
+        <button type="button" data-opt="font:serif" aria-pressed="true">Serif script</button>
+        <button type="button" data-opt="font:sans" aria-pressed="false">Sans script</button>
+      </div>
+    </div>
+  </header>
+
+  <h2>Rehearsal</h2>
+  <p>Scene 3 of a best man speech, with the mic on. The reader is stuck on “Fifteen”, so its first letter is showing.</p>
+  <div class="pair" data-screen="rehearsal"></div>
+
+  <h2>Library</h2>
+  <div class="pair" data-screen="library"></div>
+
+  <h2>Word states</h2>
+  <p>Every state of a word in the script (spec 8.6). None of them relies on color alone.</p>
+  <div class="pair" data-screen="states"></div>
+
+  <h2>App icon</h2>
+  <p>Replaces the elephant: three lines of a script with one word covered.</p>
+  <div class="pair" data-screen="icon"></div>
+</main>
+<script type="module" src="mockup.js"></script>
+</body>
+</html>

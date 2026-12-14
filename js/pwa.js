@@ -15,24 +15,29 @@ export function registerServiceWorker() {
 
   navigator.serviceWorker.register('sw.js').then(reg => {
     // A new version may already be waiting from an earlier visit
-    if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg.waiting);
+    if (reg.waiting && navigator.serviceWorker.controller) offerUpdate(reg);
     reg.addEventListener('updatefound', () => {
       const worker = reg.installing;
       worker.addEventListener('statechange', () => {
         // "installed" while an older version runs the page = an update is ready.
         // (On the very first visit there is no older version, so nothing to offer.)
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(worker);
+        if (worker.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(reg);
       });
     });
   }).catch(() => { /* not available here: the app still works, just not offline */ });
 }
 
 // A toast that stays until clicked, unlike the usual 2-second ones
-function offerUpdate(worker) {
+function offerUpdate(reg) {
   if ($('.toast.update')) return;
   const el = document.createElement('div');
   el.className = 'toast update';
-  el.innerHTML = 'New version available · <button type="button">Reload</button>';
-  el.querySelector('button').onclick = () => { userAskedReload = true; worker.postMessage('skipWaiting'); };
+  el.innerHTML = 'New version available. <button type="button">Reload</button>';
+  // Ask the version waiting at click time: if an even newer one was downloaded since the toast
+  // appeared, it has replaced the one that was waiting then
+  el.querySelector('button').onclick = () => {
+    if (!reg.waiting) return location.reload();
+    userAskedReload = true; reg.waiting.postMessage('skipWaiting');
+  };
   $('#toast-root').appendChild(el);
 }

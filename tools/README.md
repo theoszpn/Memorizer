@@ -4,7 +4,7 @@ Helpers for development. Not part of the app itself.
 
 ## Making the app icons
 
-`icon.html` draws Memo with the app's colors. The PNG files in `icons/` are screenshots of it. Re-make them whenever the mascot or the colors change (M3).
+`icon.html` draws the app icon (a green rounded square with lines of text, one word covered). The PNG files in `icons/` are screenshots of it. Re-make them whenever the icon changes.
 
 1. Start the local server (see the main README), so `http://localhost:5173/tools/icon.html` works.
 2. Run this in PowerShell from the project folder (adjust the Chrome path if needed):
